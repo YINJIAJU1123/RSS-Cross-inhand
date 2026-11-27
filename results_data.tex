@@ -1,0 +1,78 @@
+% Live experimental measurement slots for the 30-object RSS 2027 suite (v6-4mode 4xH100 iter 12000, 3.32B steps, repeats=50).
+\newcommand{\tbd}{\textcolor{red!75!black}{\textbf{TBD}}}
+
+% === Table II: Six-Hand Generalist Performance (Selection-30 w/ Masked Object ID + Stratified Unseen-YCB-38, N=50/cell) ===
+% Columns: -X Roll (90deg / 360deg), -Y Pitch (90deg / 360deg), +Z Yaw (90deg / 360deg / Hits), Random-3D (Hit10 / Hold1s), Drop %, Unseen-YCB-38 -X 360% (Reg-20 / Conc-18)
+\newcommand{\revoX}{91.9 / 86.8}
+\newcommand{\revoY}{94.9 / 81.1}
+\newcommand{\revoZ}{95.3 / 86.1 / 55.1}
+\newcommand{\revoR}{92.3 / 71.3}
+\newcommand{\revoDrop}{5.0\%}
+\newcommand{\revoUnseen}{40.4 / 41.2}
+
+\newcommand{\leapX}{92.3 / 88.8}
+\newcommand{\leapY}{87.5 / 75.4}
+\newcommand{\leapZ}{92.7 / 82.5 / 36.7}
+\newcommand{\leapR}{90.4 / 33.0}
+\newcommand{\leapDrop}{5.9\%}
+\newcommand{\leapUnseen}{57.7 / 57.3}
+
+\newcommand{\allegroX}{97.0 / 90.4}
+\newcommand{\allegroY}{94.7 / 76.1}
+\newcommand{\allegroZ}{92.5 / 57.5 / 32.8}
+\newcommand{\allegroR}{91.1 / 40.1}
+\newcommand{\allegroDrop}{4.4\%}
+\newcommand{\allegroUnseen}{54.7 / 54.4}
+
+\newcommand{\wujiX}{97.5 / 94.3}
+\newcommand{\wujiY}{93.2 / 86.3}
+\newcommand{\wujiZ}{95.3 / 74.9 / 44.1}
+\newcommand{\wujiR}{94.4 / 10.6}
+\newcommand{\wujiDrop}{3.1\%}
+\newcommand{\wujiUnseen}{60.8 / 62.0}
+
+\newcommand{\shadowX}{95.2 / 92.4}
+\newcommand{\shadowY}{98.5 / 97.1}
+\newcommand{\shadowZ}{94.1 / 76.3 / 32.5}
+\newcommand{\shadowR}{96.4 / 48.8}
+\newcommand{\shadowDrop}{1.8\%}
+\newcommand{\shadowUnseen}{57.1 / 55.8}
+
+\newcommand{\sharpaX}{98.3 / 95.5}
+\newcommand{\sharpaY}{96.9 / 95.6}
+\newcommand{\sharpaZ}{97.3 / 84.1 / 37.5}
+\newcommand{\sharpaR}{94.7 / 31.0}
+\newcommand{\sharpaDrop}{2.2\%}
+\newcommand{\sharpaUnseen}{63.8 / 56.9}
+
+\newcommand{\meanX}{\textbf{95.4 / 91.4}}
+\newcommand{\meanY}{\textbf{94.3 / 85.3}}
+\newcommand{\meanZ}{\textbf{94.6 / 76.9 / 39.8}}
+\newcommand{\meanR}{\textbf{93.2 / 39.1}}
+\newcommand{\meanDrop}{\textbf{3.7\%}}
+\newcommand{\meanUnseen}{\textbf{55.8 / 54.6}}
+
+% === Table III: Specialist Comparison, Key-Idea Ablations (4k Scratch, N=50/cell), Downstream Prior & Real-World ===
+% E2 Single-Hand vs 6-Hand Foundation (+Z Seen 360% / Unseen-YCB-38 +Z 360% at matched 184.3M target-hand steps; LEAP 10k converged: 82.5/49.7 vs 78.4/23.1)
+\newcommand{\specLeapShared}{\textbf{88.3 / 47.6}}
+\newcommand{\specLeapSingle}{84.0 / 34.9}
+\newcommand{\specRevoShared}{\textbf{84.6 / 49.6}}
+\newcommand{\specRevoSingle}{79.9 / 23.7}
+
+% 6-Hand 4000-iter (276.5M steps) Key-Idea Ablations: Seen +Z 360% / Unseen-YCB-38 +Z 360% / 3-Stage Chain (-Y) %
+\newcommand{\ablFullCtrl}{\textbf{73.7 / 30.0 / 76.0}}
+\newcommand{\ablSingleCritic}{29.4 / \phantom{0}4.1 / 32.0}
+\newcommand{\ablFlatHead}{53.8 / 13.1 / 61.6}
+\newcommand{\ablNoCradle}{62.7 / 19.3 / 59.4}
+\newcommand{\ablNoTemporal}{68.0 / 21.5 / 75.4}
+\newcommand{\ablNoPointNet}{69.8 / 24.4 / 75.4}
+
+\newcommand{\dsChainZero}{\textbf{81.7 / 85.0} (Unseen: \textbf{38.5 / 43.0})}
+\newcommand{\dsBrakeShared}{\tbd}
+\newcommand{\dsBrakeSpec}{\tbd}
+\newcommand{\dsBrakeScratch}{\tbd}
+\newcommand{\dsRegraspShared}{\tbd}
+\newcommand{\dsRegraspSpec}{\tbd}
+\newcommand{\dsHeldoutHand}{\tbd}
+\newcommand{\realLeap}{\tbd}
+\newcommand{\realRevo}{\tbd}

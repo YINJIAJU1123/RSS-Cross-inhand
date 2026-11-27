@@ -1,0 +1,56 @@
+{
+  "revo3": {
+    "asset": "assets/revo3_backtrim_v4_physx_baked.usd",
+    "asset_sha256": "6386ff78ff85a4b7c461edbc5a4ba77b6d442abc95275f889506579d23b6bac2",
+    "visual_meshes": 57,
+    "triangles": 241252,
+    "object": "077_rubiks_cube",
+    "nominal_size_gain": 1.4000949259081001,
+    "nearest_surface_vertices_mm": 0.26538884157612397
+  },
+  "leap": {
+    "asset": "assets/six_hand/leap/leap.usdc",
+    "asset_sha256": "7cb0a0de8a716d7bda127ef0f5e2df55f5cea82d809d0b0310046e6da9176e8f",
+    "visual_meshes": 17,
+    "triangles": 454234,
+    "object": "013_apple",
+    "nominal_size_gain": 1.6585912366215347,
+    "nearest_surface_vertices_mm": 0.07101615338403867
+  },
+  "allegro": {
+    "asset": "assets/six_hand/allegro/allegro.usdc",
+    "asset_sha256": "e7caf66eee65510a5280699e822fd5574d84b58a25c545469e98d77775ee9e18",
+    "visual_meshes": 21,
+    "triangles": 27258,
+    "object": "014_lemon",
+    "nominal_size_gain": 1.5178082177439756,
+    "nearest_surface_vertices_mm": 0.40997601704872255
+  },
+  "wuji": {
+    "asset": "assets/six_hand/wuji/wuji.usdc",
+    "asset_sha256": "f83d0cce795bb3465c7494093035673feabd95cddb56b4a6abcb1bc01c6a2e5b",
+    "visual_meshes": 21,
+    "triangles": 40640,
+    "object": "053_mini_soccer_ball",
+    "nominal_size_gain": 1.089438183869089,
+    "nearest_surface_vertices_mm": 2.3378083859067487
+  },
+  "shadow": {
+    "asset": "assets/six_hand/shadow/shadow.usdc",
+    "asset_sha256": "e58dbd545e63b7434a5f16f83f5312bf9bccbd53e840ea63cb97b8290d60f797",
+    "visual_meshes": 22,
+    "triangles": 51422,
+    "object": "062_dice",
+    "nominal_size_gain": 1.1287923832614521,
+    "nearest_surface_vertices_mm": 6.045835058108414
+  },
+  "sharpa": {
+    "asset": "assets/six_hand/sharpa/sharpa.usdc",
+    "asset_sha256": "2eaf56c5be5b520fc21451fc70ad8899065f2294843c190ccd3d7b53eb78d16c",
+    "visual_meshes": 28,
+    "triangles": 212032,
+    "object": "054_softball",
+    "nominal_size_gain": 1.176378343881724,
+    "nearest_surface_vertices_mm": 1.8458581861494896
+  }
+}

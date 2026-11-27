@@ -1,0 +1,142 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times,amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Cross-Hand Pretraining for In-Hand Manipulation with Palm-Frame Orientation Goals},pdfauthor={}}
+\newcommand{\rot}{\operatorname{Rot}}
+\newcommand{\clip}{\operatorname{clip}}
+% Set to the actual OpenReview submission number when one is assigned.
+\def\RSSPaperID{}
+\IEEEoverridecommandlockouts
+\makeatletter
+\newenvironment{methodfigure}{\begin{minipage}{\textwidth}\def\@captype{figure}}{\end{minipage}}
+\makeatother
+\begin{document}
+\title{Cross-Hand Pretraining for In-Hand Manipulation\\with Palm-Frame Orientation Goals}
+\author{Author Names Omitted for Anonymous Review\ifx\RSSPaperID\empty\else. Paper-ID \RSSPaperID\fi}
+\IEEEaftertitletext{\begin{methodfigure}
+\centering\includegraphics[width=.99\textwidth]{figures/pipeline.pdf}
+\caption{From a palm-frame orientation command to native motor targets. The hand panels show six simulated hands with textured objects at their nominal resets. The actor combines desired surface motion, recent motion and hand state. Functional motor roles share a mapping across hands, while per-digit corrections accommodate differences in actuation. The value heads and grouped advantages operate during training.}\label{fig:pipeline}
+\end{methodfigure}\par}
+\maketitle
+
+\begin{abstract}
+A hand turning an object has to change its contacts without losing support. Across different hands, the desired motion of the object can be identical even when the fingers must move differently. We study whether this common motion provides a useful basis for cross-hand pretraining. A goal-conditioned policy encodes the desired tangential motion of the object surface near each finger. A shared decoder assigns commands to functional motor roles, and a digit-specific residual adapts them to each hand. The main study specifies six fixed-wrist hands, 30 rigid objects, and four tasks: sustained rotation about each palm axis and reorientation to a target pose. In a separate 49-object pilot, all four tasks registered target hits over 49.8 million logged interactions. The relative difficulty of two axes reversed between Shadow and LEAP. We use this observation to design a paired, per-axis comparison against single-hand specialists and a downstream test of how much target-hand experience the shared prior saves. The 30-object frozen-policy and transfer evaluations are pending.
+\end{abstract}
+\IEEEpeerreviewmaketitle
+
+
+
+\section{Introduction}
+Consider passing a small bottle to someone with the label facing them. A hand that already holds the bottle must roll it through successive contacts, arrest its motion and present the requested orientation. A four-finger hand and a five-finger hand can agree on the trajectory of the label. They may disagree on which finger to release first, how far a joint can flex, or whether two joints can move independently. This distinction suggests sharing the desired motion of the object surface relative to the palm and the locations of the fingers that could produce it.
+
+\textit{Can practice on multiple hand designs reduce the target-hand experience needed to learn a new in-hand skill?} We study a known target hand that participates in pretraining. This setting makes it possible to compare a shared model with a same-hand specialist at matched target-hand exposure. Demonstrating that a common network can act on all the hands is a first step. We hypothesize that multi-hand pretraining increases the success of a new turn-and-hold task at a fixed target-hand adaptation budget. It is also possible that finger coordination is sufficiently hand-specific for a specialist to benefit just as much from orientation pretraining.
+
+We organize cross-hand pretraining around three choices (Fig.~\ref{fig:pipeline}). First, we put signed rotation about each palm axis and unconstrained target reorientation in one goal interface. Second, we connect that interface to the motors through the commanded motion at the object surface, digit-level attention and a hand-specific actuator map. Third, we specify a test in which each shared-policy trial is paired with the same object pose, hand posture and command for a specialist, followed by a separate fine-tuning comparison. Our main evaluation crosses six hands with the same 30 objects and four commands. A completed pilot on an earlier object set motivates the per-hand and per-axis reporting.
+
+
+
+\section{Related Work}
+\textbf{Rotation and reposing.}
+HORA learns rapid in-hand rotation with adaptation, and AnyRotate demonstrates axis-conditioned rotation with dense tactile feedback~\citep{hora,anyrotate}. WM-Craftnet learns a visuotactile latent state for multi-axis rotation on a dexterous hand~\citep{wmcraft}. ADEPT shows how reinforcement-learning pretraining for object reposing can support downstream dexterity~\citep{adept}. These results motivate pretraining on object motion. Our proposed comparison varies the hand supplying that experience while measuring the data collected on the target hand. We track progress separately for each axis because maintaining contact through an end-over-end flip can require a different finger sequence from a turn within the palm.
+
+\textbf{Sharing across embodiments.}
+GET-Zero investigates control transfer across hand morphologies, DexFormer uses history-conditioned policies for cross-embodied manipulation, and DexJoCo-X compares action representations for multi-hand control~\citep{getzero,dexformer,dexjoco}. SimToolReal uses object-centric goals for dexterous tool manipulation~\citep{simtoolreal}. We combine an object-motion command with a motor representation that specifies which actions have a counterpart on another hand. Our target is repeated manipulation within a fixed wrist and an occupied palm. The episode therefore retains the consequences of each contact change as the next orientation target arrives.
+
+\section{Cross-Hand In-Hand Pretraining}
+\subsection{Hands, objects and orientation goals}
+We use the fixed-wrist right-hand models of Revo3, LEAP, Allegro, Wuji, Shadow and Sharpa (Fig.~\ref{fig:pipeline}a). We fix a common set of 30 rigid objects for the main experiment (Fig.~\ref{fig:objects}). A marked ball permits a change of orientation with little change in local surface curvature. Turning a stepped block can remove one finger's supporting face before another finger reaches the next one. A duck's bill and the protruding layer of an offset puzzle break symmetry in different directions. Presenting the same objects to all hands makes these differences available for paired comparisons. The set emphasizes compact objects that fit within the palm.
+
+The simulation uses a cupped reset posture. In the pilot, uniform scaling targets a middle bounding-box dimension of 72\% of palm width, with caps on the long and horizontal extents and a gain of at most 1.75 over the prepared size. Visual meshes, collision geometry and sampled surface points share the scale. Each object has mass 20\,g, and inertia varies with size. The 30-object protocol calls for the same sizing rule after assigning a metric reference size to each mesh. For the 19 newly introduced assets, collision geometry, per-hand dimensions and reset poses require validation before evaluating the policy. Reset noise perturbs placement, yaw and joint angles about the nominal start.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.99\textwidth]{figures/objects.pdf}
+\caption{The 30 rigid objects specified for the main experiment, shown at independent scales. The set comprises 11 YCB objects~\citep{ycb}, 13 OmniObject3D scans~\citep{omni}, one LINEMOD figurine~\citep{linemod}, three blocks released with WM-Craftnet~\citep{wmcraft}, and two additional models (duck and marked ball). The garlic stem is trimmed and the puzzles are treated as single rigid bodies.}\label{fig:objects}
+\end{figure*}
+
+At reset we sample a mode from palm X, Y, Z, and random 3D with equal probabilities. An axis episode draws a sign $s\in\{-1,1\}$ with equal probability. Let $R_0$ map object coordinates to the world at the perturbed reset pose, and let $a$ be the chosen unit palm axis expressed in the world. The $k$th goal is
+\begin{equation}
+ R_k^\star=\rot(a,sk\pi/8)R_0,\qquad k=1,2,\ldots .
+ \label{eq:goal}
+\end{equation}
+The next goal advances from the original reference. Recomputing every target from the achieved pose would let small errors at successive hits accumulate around the orbit. The gate uses the geodesic error of the full rotation. The tolerances are $9^\circ$ for X/Y and $5^\circ$ for Z. In random 3D, a new orientation is issued as soon as error is at most 0.2\,rad. The mode persists throughout the episode. The task measures reaching the pose. Holding it for a dwell interval requires a separate evaluation. A 30\,Hz controller drives four 120\,Hz physics steps per action in Isaac Lab with Newton. The nominal horizon is 10\,s. Object displacement of at least 0.18\,m from the in-hand reference triggers a drop.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{figures/geometry.pdf}
+\caption{Why an end-over-end flip can preserve axis alignment. The stripe marks the same object face throughout. A body-fixed copy of the commanded axis aligns with the palm axis at $0^\circ$, $90^\circ$ and $180^\circ$. The final example adds a $25^\circ$ tilt. The curves are the analytical cost in Eq.~\ref{eq:tilt}. A separate full-orientation test accepts or rejects a waypoint.}
+\label{fig:tilt}
+\end{figure*}
+
+
+
+\subsection{What should a finger do near the object?}
+The reference implementation reserves 49 object-identity slots. The 30-object protocol retains that width and assigns a fixed slot to each training mesh. The resulting 761-entry observation contains 398 state entries, 192 coordinates for 64 sampled surface points and three previous 57-entry motion frames. The state includes the four-way mode label, hand and object identity, joint and fingertip state, palm-frame gravity, the signed orbit axis, the instantaneous rotation axis toward the target, and current, desired and relative orientations in a continuous six-dimensional representation~\citep{rot6d}. History combines the current frame with the three previous frames, giving a temporal convolution access to joint motion, past commands and object motion. A finger moving away from a surface and one moving toward it can occupy the same position in a single observation.
+
+For a surface point $x_j$, let $c$ be the object center and $d$ the instantaneous unit axis of rotation toward the goal, all expressed in the palm frame. The direction $d\times(x_j-c)$ describes the tangential motion that point would undergo under the desired rotation. A per-point encoder receives palm coordinates, center-relative coordinates, this tangent field and one distance-based proximity value for the nearest valid fingertip. Max and mean pooling aggregate the 64 point features. The state also supplies each valid fingertip's nearest-surface distance and desired tangent. These quantities use known meshes, simulated object pose and fingertip kinematics. They provide geometric information about possible contacts. Force and slip are unobserved.
+
+\subsection{How do shared features reach different motors?}
+The actor in Fig.~\ref{fig:pipeline} has one global token and up to five digit tokens. It combines the geometry and motion encodings with hand identity and morphology, modulates features with hand-conditioned affine transformations and applies two masked self-attention blocks with four heads and 128-dimensional tokens. A common output space allocates five slots to each digit. Masks select the fingers and actuators physically present on a hand. The first output path links slots with matching functional roles across hands. Motors with ambiguous multi-axis correspondences retain hand-specific roles. The second predicts a correction from the digit token. Their sum is multiplied by a hand- and slot-specific span gain and added to a reference command for the cupped posture before a bounded output nonlinearity. The environment clips actions to $[-1,1]$ and maps each active slot to its signed native joint or tendon target. Thus an index motor can draw on a shared flexion pattern while retaining a different excursion on LEAP and Revo3.
+
+\subsection{Learning to turn without losing support}
+The reward favors progress in geodesic error, angular velocity toward the current target and waypoint hits. It also scores support, fingertip proximity, motion away from the commanded axis and control smoothness. The tilt term addresses a specific ambiguity. An uprightness penalty can discourage a correct $180^\circ$ X-axis flip. Instead, let $b=R_0^\top a$ be a copy of the commanded axis attached to the object. For current orientation $R$, the tilt cost is
+\begin{equation}
+ C_{\rm tilt}(R)=\lambda(1-a^\top Rb).
+ \label{eq:tilt}
+\end{equation}
+For every $R=\rot(a,\theta)R_0$, $Rb=a$, including at $\theta=\pi$. Departing from the orbit increases the cost (Fig.~\ref{fig:tilt}). We set $\lambda=1.8$ on X/Y, $2.6$ on Z and zero on random goals. Along-orbit progress comes from the target error and hit reward. Axis alignment alone gives the same cost at rest and after a full revolution.
+
+We use proximal policy optimization (PPO)~\citep{ppo}. The critic has separate parameters from the actor and a nonlinear value head for each of the 24 hand--mode pairs. The policy likelihood sums only over active actuators. Advantages are normalized within hand--mode groups. This allows each group to set its own baseline and advantage scale while all six hands update the shared actor.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{figures/evidence.pdf}
+\caption{Four-mode training telemetry from the earlier 49-object pilot. (a) Mean goal count per completed training episode, first smoothed by each worker and then averaged equally over hands. Each point averages one nonoverlapping block of ten PPO updates. Shading marks the final 20 updates. (b) Mean logged count for each hand and mode over that window. Values include exploration and do not estimate frozen-policy success probabilities.}
+\label{fig:results}
+\end{figure*}
+
+\section{Evidence from the 49-Object Pilot}
+An earlier study used all 49 YCB shapes in the release. We examined 190 consecutive updates of its resumed seed-42 run. The following measurements describe that object distribution. The run assigns 2,730 or 2,731 environments to each hand, totaling 16,384 on one A100. Each PPO iteration collects 16 control steps per environment (262,144 transitions), followed by updates using 16 minibatches per epoch. The recorded segment, iterations 500--689 inclusive, contains 49,807,360 additional transitions. We report this segment separately from the earlier distributed phase.
+
+Figure~\ref{fig:results} measures targets reached per completed training episode. Workers smooth completed-episode counts by mode. Across updates 670--689, the equal-hand means are 0.155 on X, 0.377 on Y, 0.258 on Z and 0.033 on random 3D. The Y--Z ordering changes between hands. Shadow records 0.603 on Y and 0.342 on Z. LEAP records 0.394 on Y and 0.424 on Z. Averaging over hands ranks Y ahead of Z and obscures LEAP's ordering. The three rotational commands advance along an anchored orbit, whereas random reorientation draws a new target. Their angular tolerances and initial target distances also differ. The smaller random-goal count warrants a separate first-target and starting-error breakdown. It does not identify which part of the policy causes the gap.
+
+Eleven YCB assets are shared between the pilot and the final 30-object collection. For these 11, the archived static test covers six hands and seven initial placements: the nominal pose and offsets of $\pm2$\,mm along each world axis. All 462 trials completed 300 control steps below the 0.18\,m drop threshold. Table~\ref{tab:static} shows the largest recorded center-to-reference distance on each hand. A fixed-posture hold permits the object to settle into the palm; active rotation requires recovering support after contacts change.
+
+\begin{table}[t]
+\centering
+\caption{Archived fixed-posture support on the 11 YCB assets retained in the 30-object set. Each hand has 77 trials. The last column is the largest distance from the in-hand reference across its trials; the drop threshold is 180\,mm.}
+\label{tab:static}
+\begin{tabular}{lrr}\toprule
+Hand & Drops / trials & Peak distance (mm) \\ \midrule
+Revo3 & 0 / 77 & 103.4 \\
+LEAP & 0 / 77 & 59.7 \\
+Allegro & 0 / 77 & 14.8 \\
+Wuji & 0 / 77 & 77.2 \\
+Shadow & 0 / 77 & 32.7 \\
+Sharpa & 0 / 77 & 62.2 \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation on the 30-Object Collection}
+\textbf{Frozen-policy evaluation.}
+For each checkpoint we will cover all $6\times30\times4=720$ hand--shape--mode combinations. We propose ten independently generated valid starts per hand--shape pair. Each axis will run in both directions from each start. Random reorientation will use two fixed target sequences per start, each with its own first goal. This gives 14,400 trials per checkpoint with equal allocation across modes. For a given hand and shape, all policies will share initial object pose, joint state, target sequence and horizon. We will save the realized starts and goals, keep dropped episodes in the denominator and macro-average over shapes within each hand.
+
+\textbf{Endpoints.}
+H2 and H4 are the fractions of all starts that reach the second and fourth ordered waypoint before the episode ends. We will also measure directed angular travel, off-axis tilt and successful full turns. We will accumulate the signed projection of each short inter-frame rotation vector onto the commanded axis. Our strict retained-turn metric requires 16 ordered waypoints, at least $2\pi$ of directed accumulated rotation and retention through the horizon. We will also report H16 alone, since a hand can reach the last waypoint within tolerance or complete a turn and subsequently drop. A quaternion distance from the starting pose would assign a completed revolution an error near zero. For random 3D we will report first-target success, initial-to-best geodesic improvement and drops. A separate hold probe freezes that first goal and requires 30 consecutive in-tolerance control steps. On symmetric objects we will disclose whether the endpoint scores the simulator's marked frame or a physically observable orientation.
+
+\textbf{Does practice on other hands help?}
+We will start with LEAP and Revo3, for which hardware and a simulation counterpart are available. Each specialist will use the same 30 shapes, task mixture, architecture and observation interface. We will compare checkpoints at equal \emph{measured target-hand transitions}, then at equal total transitions as a second interaction-budget comparison. The former measures the value of access to auxiliary hands at fixed target-hand exposure; the latter charges all interactions to the shared model. We will report optimizer updates, per-mode exposure and GPU-hours for both. For an axis task we first average the two direction-specific rates within each object, then weight objects equally. This prevents an abundance of easy starts on a round object from dominating the estimate. The primary statistic is a paired difference in percentage points over identical starts, shown separately for H2, H4, pose success and drops. We will resample shapes with their paired trials for uncertainty within a trained seed, and report between-seed variation separately for independently trained models. Priority ablations remove the target tangent input and replace the role-plus-digit decoder with a capacity-matched slot decoder. These ablations test the representation of desired motion and its mapping to native actuation, respectively.
+
+\textbf{Does the prior shorten downstream learning?}
+Our first downstream task asks the hand to turn a labeled object once, stop with its label facing a fixed observer and hold it for one second without release. The stop target arrives during rotation and the controller retains its contact state at the transition. We will compare a frozen shared policy driven by a goal sequencer, fine-tuning from that policy, fine-tuning from the target-hand specialist and learning from random initialization. Trainable variants use the same downstream observations, reward, interaction budgets and evaluation starts. We will plot sequence completion against new target-hand transitions, report area under the learning curve over a common budget, and score the turn, brake and hold stages separately. A frozen model with a scripted goal switch measures how much of the downstream task can already be solved by composing the pretrained commands.
+
+\textbf{Unseen objects and physical hands.}
+We propose to reserve ten additional meshes before checkpoint selection, excluding duplicate scans and close variants of training objects. The held-out test will use the same four tasks; object identity will be masked for both held-out shapes and a matched seen-object control, while surface samples remain available. Results will be reported per object as well as per hand. For transfer to LEAP and Revo3 hardware, we propose dimension-matched examples with rounded, faceted and asymmetric profiles. An external pose tracker and visible orientation marks make the target frame observable. We will report pose-tracking failures separately and keep them in the end-to-end trial denominator.
+
+\section{Discussion}
+The pilot suggests a concrete failure mode for aggregate reporting. A mean over hands ranks Y rotation ahead of Z even though LEAP shows the opposite ordering. A mean over objects can likewise reward repeated success on near-spheres while hiding a failure to cross the ledge on a stepped block. The 30-object study therefore pairs starts and goals across policies and reports results for individual objects alongside hand--axis means. Its scope is compact rigid bodies and known hand embodiments, with simulated object pose and geometry available to the policy. Differences in metric scale across hands also limit comparisons with manipulating a single physical specimen.
+
+The main empirical question remains open: does collecting experience on additional hands improve performance at a fixed target-hand exposure? Matching the specialist at that budget would show that sharing preserves target-hand capability. Surpassing the specialist on the turn-and-hold learning curve would provide evidence that another hand's experience reduces the cost of acquiring a new in-hand skill.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

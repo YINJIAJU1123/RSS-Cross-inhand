@@ -1,0 +1,212 @@
+[
+  {
+    "label": "Apple",
+    "collection": "YCB",
+    "catalogue_id": "013",
+    "asset_id": "013_apple",
+    "sha256": "4588972ab19e08411ab1d1af7728aef902dfd4420dc96e54a83e30b3aec90de7"
+  },
+  {
+    "label": "Lemon",
+    "collection": "YCB",
+    "catalogue_id": "014",
+    "asset_id": "014_lemon",
+    "sha256": "d7f427b93c40dee9ee79bae0d97a521a6d5d286eb5276837d310a3d1b4fd0582"
+  },
+  {
+    "label": "Peach",
+    "collection": "YCB",
+    "catalogue_id": "015",
+    "asset_id": "015_peach",
+    "sha256": "91ad8ee526f914649cc882438ee9cca16c782784cfeb4a9b184a69b60cb32d79"
+  },
+  {
+    "label": "Pear",
+    "collection": "YCB",
+    "catalogue_id": "016",
+    "asset_id": "016_pear",
+    "sha256": "7bf383bc3e5e1b261d33372600a723d7f871f00eb4a8ce4ea2b8fcc9275d29e3"
+  },
+  {
+    "label": "Orange",
+    "collection": "YCB",
+    "catalogue_id": "017",
+    "asset_id": "017_orange",
+    "sha256": "61ca122667d0a8457bc0bb01cc6f06d53e1c85dcd09bb8819fd059499923a602"
+  },
+  {
+    "label": "Plum",
+    "collection": "YCB",
+    "catalogue_id": "018",
+    "asset_id": "018_plum",
+    "sha256": "ffa20a2cc173a03b3803e170b3e47315294c3b2039c4d3c7386177bcf0d4d216"
+  },
+  {
+    "label": "Mini soccer ball",
+    "collection": "YCB",
+    "catalogue_id": "053",
+    "asset_id": "053_mini_soccer_ball",
+    "sha256": "fcd9175a624232664aa773fbb6abef5fa581272d918b0cd0788459875b657352"
+  },
+  {
+    "label": "Softball",
+    "collection": "YCB",
+    "catalogue_id": "054",
+    "asset_id": "054_softball",
+    "sha256": "5ff5c31f904a1ddbf8518759d7465ba33bca5d7191fd6405d3e6c10fff945fc7"
+  },
+  {
+    "label": "Die",
+    "collection": "YCB",
+    "catalogue_id": "062",
+    "asset_id": "062_dice",
+    "sha256": "78ff48404253adf790c0176440870360052c28e5567e766521dc4e5985894f87"
+  },
+  {
+    "label": "Marble B",
+    "collection": "YCB",
+    "catalogue_id": "063-b",
+    "asset_id": "063-b_marbles",
+    "sha256": "97f0a01d9f73f4d13f4198517bdec854e83e9d85c12529f712355bfaee693369"
+  },
+  {
+    "label": "Rubik’s cube",
+    "collection": "YCB",
+    "catalogue_id": "077",
+    "asset_id": "077_rubiks_cube",
+    "sha256": "09bf3d994f1c03e7b1654b080a611d8768a450bd412724ba88ac8b4bec95a11a"
+  },
+  {
+    "label": "Dodeca puzzle",
+    "collection": "候选 200",
+    "catalogue_id": "015",
+    "asset_id": "rubik_cube_030",
+    "sha256": "8bb98127df5b23676d3188b68c0f73ade118d25ab8b0142e5086847f0d4c6346"
+  },
+  {
+    "label": "Mottled ball",
+    "collection": "候选 200",
+    "catalogue_id": "025",
+    "asset_id": "ball_001",
+    "sha256": "c9531a789a5c97f958b9bb071eecb1fb9f67b92b8ea01d2988222aca9cbb34ec"
+  },
+  {
+    "label": "Cream jar",
+    "collection": "候选 200",
+    "catalogue_id": "064",
+    "asset_id": "facial_cream_026",
+    "sha256": "a6486f58d4698d4a77f87256f8975c9b47562467ba58d44594ba48a3539591d7"
+  },
+  {
+    "label": "Mangosteen",
+    "collection": "候选 200",
+    "catalogue_id": "090",
+    "asset_id": "mangosteen_004",
+    "sha256": "16e3ff163fc097b2fc8b0b5e73ba6b020119b0cbf0436e1601a0d2f3649b8d71"
+  },
+  {
+    "label": "Citrus",
+    "collection": "候选 200",
+    "catalogue_id": "097",
+    "asset_id": "orange_032",
+    "sha256": "1d8c05d672a6231c6ab48db962a819c786a535db902e3c4e9456a07a4e848123"
+  },
+  {
+    "label": "Tomato",
+    "collection": "候选 200",
+    "catalogue_id": "118",
+    "asset_id": "tomato_029",
+    "sha256": "b88ebd3d90872c3e148693356d4994a8630633074feed823f65eb737941ef72e"
+  },
+  {
+    "label": "Corner block",
+    "collection": "WM-Craftnet",
+    "catalogue_id": "Corner block",
+    "asset_id": "set_obj6_block_corner",
+    "sha256": "2e438de84895caa9d6ecf98ea05c3352371bce254011f0d0691217680d6e64a8"
+  },
+  {
+    "label": "Stepped block",
+    "collection": "WM-Craftnet",
+    "catalogue_id": "Stepped block",
+    "asset_id": "set_obj2_block",
+    "sha256": "6fe0eaf38f237efd968a269af27558d817abdaa0fbc7f06a68f1ab26c949f9b0"
+  },
+  {
+    "label": "Studded brick",
+    "collection": "WM-Craftnet",
+    "catalogue_id": "Lego Brick",
+    "asset_id": "lego",
+    "sha256": "6b40bde68ac148651679b8de01134e3c061a3b171115faed55244e3a45bae6de"
+  },
+  {
+    "label": "USB adapter",
+    "collection": "扩展图册",
+    "catalogue_id": "202",
+    "asset_id": "plug_002",
+    "sha256": "008b67bce95e5dd0b2defdb532578791927e334487078204bee9ed86af194393"
+  },
+  {
+    "label": "Ape figurine",
+    "collection": "扩展图册",
+    "catalogue_id": "208",
+    "asset_id": "obj_000001",
+    "sha256": "dfe3a79df05f99670c66e2ed33800cf8eae7974864b5ed50a05220cbf82c289d"
+  },
+  {
+    "label": "Round figurine",
+    "collection": "扩展图册",
+    "catalogue_id": "236",
+    "asset_id": "garage_kit_069",
+    "sha256": "4e3866e4f8519e0a9ea3370a7797572a484bf783853bd868b0bea509a35c2bfe"
+  },
+  {
+    "label": "Mine cart",
+    "collection": "扩展图册",
+    "catalogue_id": "233",
+    "asset_id": "toy_train_010",
+    "sha256": "ad83f65e6bac2cc23e63525dae650cc886c22001830a57bf2f8f537ebf482698"
+  },
+  {
+    "label": "Duck",
+    "collection": "Reveal",
+    "catalogue_id": "duck.glb",
+    "asset_id": "duck",
+    "sha256": "2e0baedfe776a4ff739b8515aafc9d1a73d527e6d0ee33e7b153d938092de505"
+  },
+  {
+    "label": "Marked ball",
+    "collection": "Reveal",
+    "catalogue_id": "marked_ball_65mm.ply",
+    "asset_id": "marked_ball_65mm",
+    "sha256": "365e6e101a8a5e2e2d58582dd9f35d2ac1362ad85c272820159bb4d5a6199172"
+  },
+  {
+    "label": "Offset puzzle",
+    "collection": "扩展图册",
+    "catalogue_id": "293",
+    "asset_id": "rubik_cube_044",
+    "sha256": "c4f8b7c9807b03adda2323236e56e97879ef422c0cb37a070eff2ebdcbddf1d5"
+  },
+  {
+    "label": "Dial timer",
+    "collection": "扩展图册",
+    "catalogue_id": "267",
+    "asset_id": "timer_001",
+    "sha256": "9acbf4dc93880437f3cd45e6ef558b1941bcbce4f3e5e36a8fcadc6b011cb179"
+  },
+  {
+    "label": "Walnut",
+    "collection": "扩展图册",
+    "catalogue_id": "346",
+    "asset_id": "walnut_007",
+    "sha256": "f16f1659eeb0bc68c6e58028b74b12b631b99ad52e61fb0b5af08813b79dd6ae"
+  },
+  {
+    "label": "Trimmed garlic",
+    "collection": "扩展图册",
+    "catalogue_id": "340",
+    "asset_id": "garlic_017_short_stem",
+    "sha256": "6b91e0d496bd7f25e3d49a4236d07d4d9e2d905fa6914fcfeafe14739f062c6c"
+  }
+]
