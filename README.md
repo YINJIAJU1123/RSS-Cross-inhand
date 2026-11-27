@@ -1,8 +1,24 @@
-# A Cross-Hand Motor Foundation Policy for Multi-Axis In-Hand Manipulation
+# CrossTwirl: One Motor Policy for Multi-Axis In-Hand Manipulation across Six Dexterous Hands
 
-English RSS 2027 Stage 1 manuscript for the 30-object multi-morphology benchmark (`Revo3`, `LEAP`, `Allegro`, `Wuji`, `Shadow`, `Sharpa`).
+Anonymous RSS 2027 Stage 1 manuscript (5 pages + 1 page of references).
 
-- Set `\def\RSSPaperID{...}` in `paper.tex` once an OpenReview Paper ID is assigned.
-- Live evaluation slots in Tables II and III are centralized in `results_data.tex`. Replace `\tbd` macros as each frozen / specialist / post-training run completes.
-- Compile with `latexmk -pdf paper.tex` (TeX Live) or `tectonic paper.tex` (Tectonic; `T1` + `times` embeds Type 1 / Type 1C fonts cleanly in both engines).
-- The previous Nov 24 draft is archived in `archive_20261124/`.
+## Build
+```
+tectonic paper.tex        # or: latexmk -pdf paper.tex
+```
+
+## Figures (all regenerated from data / renders)
+| File | Script | Source |
+|---|---|---|
+| `figures/pipeline*.pdf` | `figures/draw_pipeline.py` (SVG) → `cairosvg` | method schematic |
+| `figures/objects-strip.pdf` | `figures/objects_strip.py` | 30 training objects |
+| `figures/qualitative*.pdf` | `figures/plot_qualitative.py` | `six_hand.play` rollouts of `model_12000.pt` |
+| `figures/results*.pdf` | `figures/plot_results.py` | `figures/results.json` |
+| `figures/results.json` | `figures/collect_results.py` | frozen-checkpoint evaluations (50 starts / cell) |
+
+Run `figures/outline_fonts.sh` after regenerating figures so the PDF embeds only Type 1 fonts.
+
+## Placeholders
+Everything highlighted in **yellow** (`\todo{}` / `\todotext{}` in `paper.tex`) is a placeholder
+for the physical LEAP / Revo3 study (Table VI, Fig. 5, and the corresponding sentences).
+The Revo3 single-hand specialist is still training; Table III and Fig. 4 use its 5k-update checkpoint.

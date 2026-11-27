@@ -73,7 +73,7 @@ def thumb(img,x,y,w=78,h=50):
 
 rect(0,0,W,H,"white")
 title(6,"a","Simulation & commands")
-title(298,"b","761-D palm-frame input")
+title(298,"b","756-D palm-frame input")
 title(651,"c","One shared actor")
 line(6,37,268,37,TEAL,2.2); line(298,37,617,37,TEAL,2.2); line(651,37,991,37,TEAL,2.2)
 arrow(273,37,289,37,TEAL,2); arrow(622,37,642,37,TEAL,2)
@@ -88,7 +88,7 @@ for i,hand in enumerate(hands):
     thumb(image,x,y); label(x+39,y+64,hand,13.4,MUTED,False,"middle")
 label(6,226,"30 objects in the main protocol",15,INK,True)
 label(6,249,"At reset, sample one of four modes",14,MUTED)
-for i,(txt,w) in enumerate([('±X',44),('±Y',44),('±Z',44),('Random 3D',102)]):
+for i,(txt,w) in enumerate([('−X',44),('−Y',44),('+Z',44),('Random 3D',102)]):
     x=6+[0,50,100,150][i]; rect(x,258,w,23,PALE,"none",3);label(x+w/2,274,txt,14,TEAL,True,"middle")
 label(6,302,"Axis goals advance in 22.5° steps.",13.7,MUTED)
 

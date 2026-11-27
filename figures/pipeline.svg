@@ -4,7 +4,7 @@
 <text x="6" y="25" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="18" text-anchor="start">a</text>
 <text x="34" y="25" fill="#182d3a" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="20" text-anchor="start">Simulation &amp; commands</text>
 <text x="298" y="25" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="18" text-anchor="start">b</text>
-<text x="326" y="25" fill="#182d3a" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="20" text-anchor="start">761-D palm-frame input</text>
+<text x="326" y="25" fill="#182d3a" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="20" text-anchor="start">756-D palm-frame input</text>
 <text x="651" y="25" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="18" text-anchor="start">c</text>
 <text x="679" y="25" fill="#182d3a" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="20" text-anchor="start">One shared actor</text>
 <path d="M6,37 L268,37" stroke="#087765" stroke-width="2.2" stroke-dasharray="none" fill="none" stroke-linecap="round"/>
@@ -30,11 +30,11 @@
 <text x="6" y="226" fill="#182d3a" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="15" text-anchor="start">30 objects in the main protocol</text>
 <text x="6" y="249" fill="#435968" font-family="Liberation Sans,Arial" font-weight="400" font-style="normal" font-size="14" text-anchor="start">At reset, sample one of four modes</text>
 <rect x="6" y="258" width="44" height="23" rx="3" fill="#e3f3ef" stroke="none" stroke-width="1"/>
-<text x="28.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">±X</text>
+<text x="28.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">−X</text>
 <rect x="56" y="258" width="44" height="23" rx="3" fill="#e3f3ef" stroke="none" stroke-width="1"/>
-<text x="78.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">±Y</text>
+<text x="78.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">−Y</text>
 <rect x="106" y="258" width="44" height="23" rx="3" fill="#e3f3ef" stroke="none" stroke-width="1"/>
-<text x="128.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">±Z</text>
+<text x="128.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">+Z</text>
 <rect x="156" y="258" width="102" height="23" rx="3" fill="#e3f3ef" stroke="none" stroke-width="1"/>
 <text x="207.0" y="274" fill="#087765" font-family="Liberation Sans,Arial" font-weight="700" font-style="normal" font-size="14" text-anchor="middle">Random 3D</text>
 <text x="6" y="302" fill="#435968" font-family="Liberation Sans,Arial" font-weight="400" font-style="normal" font-size="13.7" text-anchor="start">Axis goals advance in 22.5° steps.</text>

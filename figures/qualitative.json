@@ -1,0 +1,116 @@
+{
+ "revo3_axis_x": {
+  "hand": "revo3",
+  "object": "set_obj2_block",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "axis_x",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 34,
+  "object_scale": 1.1352426666666666,
+  "object_sizing": "hand"
+ },
+ "wuji_axis_x": {
+  "hand": "wuji",
+  "object": "062_dice",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "axis_x",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 30,
+  "object_scale": 1.1319845133846231,
+  "object_sizing": "hand"
+ },
+ "allegro_axis_y": {
+  "hand": "allegro",
+  "object": "077_rubiks_cube",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "axis_y",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 10,
+  "object_scale": 1.7626561700174745,
+  "object_sizing": "hand"
+ },
+ "shadow_axis_y": {
+  "hand": "shadow",
+  "object": "set_obj6_block_corner",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "axis_y",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 101,
+  "object_scale": 1.1874375451015429,
+  "object_sizing": "hand"
+ },
+ "leap_world_z": {
+  "hand": "leap",
+  "object": "077_rubiks_cube",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "world_z",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 31,
+  "object_scale": 1.864197129896034,
+  "object_sizing": "hand"
+ },
+ "sharpa_random_3d": {
+  "hand": "sharpa",
+  "object": "lego",
+  "object_set": "selection30",
+  "fps": 30,
+  "mode": "random_3d",
+  "checkpoint_iteration": 12000,
+  "phases": [
+   "fixed reset targets",
+   "deterministic shared policy"
+  ],
+  "drop_steps": [
+   [],
+   []
+  ],
+  "policy_hits": 8,
+  "object_scale": 1.0164028229926572,
+  "object_sizing": "hand"
+ }
+}
