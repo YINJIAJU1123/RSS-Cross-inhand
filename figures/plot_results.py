@@ -84,8 +84,9 @@ def unseen(r):
     return (r["u38_axis_x_360"] + r["u38_axis_y_360"] + r["u38_world_z_360"]) / 3
 
 
-hands = [h for h in R["hands"] if h != "revo3"]
-offsets = {"leap": (-3.1, -0.4), "allegro": (-1.0, -2.6), "wuji": (0.5, 0.7), "shadow": (0.4, -2.2), "sharpa": (-2.3, 1.2)}
+hands = R["hands"]
+LABELS = {**NAMES, "revo3": r"Revo3$^\ddagger$"}
+offsets = {"revo3": (0.5, -1.6), "leap": (-3.1, -0.4), "allegro": (-1.0, -2.6), "wuji": (0.5, 0.7), "shadow": (0.5, -1.8), "sharpa": (-2.3, 1.2)}
 sx, sy, gx, gy = [], [], [], []
 for h in hands:
     s, g = ph["spec_10k"][h], ph["found_10k"][h]
@@ -95,12 +96,12 @@ for h in hands:
     ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
     ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
     dx, dy = offsets[h]
-    ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
+    ax.text(x1 + dx, y1 + dy, LABELS[h], fontsize=6.0, color=INK)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
 ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.9, mutation_scale=7, shrinkA=3, shrinkB=3.4))
 ax.plot(mx0, my0, "*", ms=6.2, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
 ax.plot(mx1, my1, "*", ms=6.2, color=TEAL, zorder=6)
-ax.text(mx1 - 2.6, my1 - 2.5, "mean", fontsize=6.0, color=INK, style="italic")
+ax.text(mx1 - 3.3, my1 - 1.2, "mean", fontsize=6.0, color=INK, style="italic")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
 ax.set_title("(b) Specialist $\\rightarrow$ generalist (460.8 M/hand)", loc="left", pad=3)
@@ -124,7 +125,7 @@ ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="Ours (one polic
 ax.text(xs[-1] - w / 2 - 0.08, spec[-1] + 0.15, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
 ax.text(xs[-1] + w / 2 + 0.1, gen[-1] + 0.15, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
 ax.set_xticks(xs)
-ax.set_xticklabels([NAMES[h] for h in allh] + ["Mean"], rotation=30, ha="right")
+ax.set_xticklabels([LABELS[h] for h in allh] + ["Mean"], rotation=30, ha="right")
 ax.get_xticklabels()[-1].set_fontweight("bold")
 ax.set_ylabel("Drop rate on Seen-30 (%)")
 ax.set_ylim(0, 10.5)

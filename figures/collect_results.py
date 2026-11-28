@@ -102,12 +102,19 @@ def main():
         rows = {h: hand_row(tag, h) for h in HANDS}
         res["per_hand"][key] = rows
         res["macro"][key] = macro(list(rows.values()))
+    res["revo3_specialist_iter"] = None
     for it in ("4000", "10000"):
         rows = {}
         for h in HANDS:
             tag = f"spec4m_hand_{h}_{it}_r50"
             if h == "revo3" and it == "10000":
-                tag = "spec4m_hand_revo3_5000_r50"
+                # the Revo3 specialist trains slowest; use its most recent fully evaluated checkpoint
+                for cand in ("10000", "9000", "5000"):
+                    d = EVAL / f"spec4m_hand_revo3_{cand}_r50"
+                    if d.is_dir() and len(list(d.rglob("*_revo3.json"))) >= 14:
+                        tag = d.name
+                        res["revo3_specialist_iter"] = int(cand)
+                        break
             if (EVAL / tag).is_dir():
                 rows[h] = hand_row(tag, h)
         res["per_hand"][f"spec_{it[:-3]}k"] = rows
