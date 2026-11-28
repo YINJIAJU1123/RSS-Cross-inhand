@@ -77,7 +77,11 @@ def scaling():
             "s30_3d_hits": z["random_3d"]["mean_hits"],
         }
         if u and u.get("axis_x", {}).get("hands", 0) == 6 and u.get("world_z", {}).get("hands", 0) == 6:
-            row.update(u38_x=100 * u["axis_x"]["full_turn_360_rate"], u38_z=100 * u["world_z"]["full_turn_360_rate"])
+            row.update(
+                u38_x=100 * u["axis_x"]["full_turn_360_rate"],
+                u38_y=100 * u["axis_y"]["full_turn_360_rate"],
+                u38_z=100 * u["world_z"]["full_turn_360_rate"],
+            )
         ch = s.get("chaining", {})
         if "negy" in ch:
             row["s30_chain"] = 100 * mean([ch[a]["all"]["full_3stage_rate"] for a in ch])

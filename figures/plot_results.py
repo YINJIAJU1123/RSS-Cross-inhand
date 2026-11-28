@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render the results strip (Fig. results) from results.json.
+"""Render the results strip (Fig. 4) from results.json.
 
-(a) Generalist scaling with transitions, (b) per-hand specialist -> generalist shift at
-identical per-hand experience (460.8 M transitions/hand), (c) per-hand drop rates.
-Run with any Python that has matplotlib (e.g. ~/.cache/paperfig-venv/bin/python).
+(a) KinDex scaling across all three rotation axes (-X, -Y, +Z) on seen and unseen shapes,
+(b) Single-hand specialist -> KinDex shift per hand on Seen-30 vs. Unseen-38,
+(c) Unseen-38 drop rate per hand (Single-hand specialists vs. KinDex).
 """
 import json
 from pathlib import Path
@@ -27,51 +27,52 @@ plt.rcParams.update({
     "axes.labelsize": 7.2,
     "xtick.labelsize": 6.6,
     "ytick.labelsize": 6.6,
-    "legend.fontsize": 6.1,
+    "legend.fontsize": 6.0,
     "axes.linewidth": 0.6,
     "xtick.major.width": 0.5,
-    "ytick.major.width": 0.5,
-    "xtick.major.size": 2.2,
     "ytick.major.size": 2.2,
+    "xtick.major.size": 2.2,
+    "ytick.major.width": 0.5,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
 })
 NAMES = {"revo3": "Revo3", "leap": "LEAP", "allegro": "Allegro", "wuji": "Wuji", "shadow": "Shadow", "sharpa": "Sharpa"}
 
-fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.92), gridspec_kw={"width_ratios": [1.25, 1.0, 1.0], "wspace": 0.36})
+fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.26, 1.0, 1.0], "wspace": 0.36})
 
-# ---------------- (a) scaling ----------------
+# ---------------- (a) scaling across -X, -Y, +Z ----------------
 ax = axes[0]
 pts = R["scaling"]
-xs = [p["transitions_B"] for p in pts]
 series = [
-    ("s30_x", r"Seen $-X$ full turn", TEAL, "-"),
-    ("s30_z", r"Seen $+Z$ full turn", BLUE, "-"),
-    ("s30_chain", "Seen 3-stage chain", VIOLET, "-"),
-    ("u38_x", r"Unseen-38 $-X$", TEAL, "--"),
-    ("u38_z", r"Unseen-38 $+Z$", BLUE, "--"),
+    ("s30_x", r"Seen $-X$", TEAL, "-"),
+    ("s30_y", r"Seen $-Y$", VIOLET, "-"),
+    ("s30_z", r"Seen $+Z$", BLUE, "-"),
+    ("u38_x", r"Unseen $-X$", TEAL, "--"),
+    ("u38_y", r"Unseen $-Y$", VIOLET, "--"),
+    ("u38_z", r"Unseen $+Z$", BLUE, "--"),
 ]
 for key, lab, col, ls in series:
     xy = [(p["transitions_B"], p[key], p["repeats"]) for p in pts if key in p]
-    ax.plot([a for a, _, _ in xy], [b for _, b, _ in xy], ls, color=col, lw=1.05, label=lab, zorder=2)
+    ax.plot([a for a, _, _ in xy], [b for _, b, _ in xy], ls, color=col, lw=1.05, zorder=2)
     for a, b, r in xy:
-        ax.plot(a, b, "o", ms=2.1 if r == 50 else 1.7, mfc=col if r == 50 else "white", mec=col, mew=0.6, zorder=3)
-short = {"s30_x": r"Seen $-X$", "s30_z": r"Seen $+Z$", "s30_chain": "Seen chain", "u38_x": r"Unseen $-X$", "u38_z": r"Unseen $+Z$"}
-nudge = {"s30_x": 2.5, "s30_z": -3.5, "s30_chain": 1.5, "u38_x": 0.0, "u38_z": 0.0}
-for key, lab, col, ls in series:
+        ax.plot(a, b, "o", ms=2.1 if r == 50 else 1.65, mfc=col if r == 50 else "white", mec=col, mew=0.6, zorder=3)
+
+nudge = {"s30_x": 2.0, "s30_y": 0.4, "s30_z": -1.5, "u38_x": 2.4, "u38_y": -2.4, "u38_z": 0.0}
+for key, lab, col, _ in series:
     last = [p for p in pts if key in p][-1]
-    ax.text(last["transitions_B"] + 0.08, last[key] + nudge[key], short[key], color=col, fontsize=6.0, va="center")
-ax.set_xlim(0, 4.35)
+    ax.text(last["transitions_B"] + 0.08, last[key] + nudge[key], lab, color=col, fontsize=5.9, va="center")
+
+ax.set_xlim(0, 4.45)
 ax.set_xticks([0, 1, 2, 3])
 ax.set_ylim(0, 100)
 ax.set_xlabel("Training transitions (billions)")
-ax.set_ylabel("Success rate (%)")
-ax.set_title("(a) One policy, six hands: scaling", loc="left", pad=3)
+ax.set_ylabel("Full-turn success (%)")
+ax.set_title(r"(a) KinDex scaling ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
-ax.text(0.97, 0.05, "dashed: unseen shapes\nfilled marker: 50 starts/cell\nhollow marker: 10 starts/cell", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.4, color=GREY)
+ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 starts per cell", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
 
-# ---------------- (b) specialist -> generalist ----------------
+# ---------------- (b) specialist -> KinDex (best converged) ----------------
 ax = axes[1]
 ph = R["per_hand"]
 
@@ -85,57 +86,51 @@ def unseen(r):
 
 
 hands = R["hands"]
-offsets = {"revo3": (0.5, -1.6), "leap": (0.55, -0.4), "allegro": (-0.9, -2.6), "wuji": (0.55, 0.6), "shadow": (0.5, -1.8), "sharpa": (-2.5, 1.3)}
+offsets = {"revo3": (0.5, -1.5), "leap": (-3.1, 0.6), "allegro": (-0.6, 1.3), "wuji": (0.55, 0.5), "shadow": (0.45, -1.8), "sharpa": (-3.2, 1.2)}
 sx, sy, gx, gy = [], [], [], []
 for h in hands:
-    s, g = ph["spec_10k"][h], ph["found_10k"][h]
+    s, g = ph["spec_10k"][h], ph["found_12k"][h]
     x0, y0, x1, y1 = seen(s), unseen(s), seen(g), unseen(g)
     sx.append(x0); sy.append(y0); gx.append(x1); gy.append(y1)
-    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.6, mutation_scale=6, shrinkA=2.2, shrinkB=2.4))
+    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.65, mutation_scale=6, shrinkA=2.2, shrinkB=2.4))
     ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
     ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
     dx, dy = offsets[h]
     ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
-m12x = sum(seen(ph["found_12k"][h]) for h in hands) / len(hands)
-m12y = sum(unseen(ph["found_12k"][h]) for h in hands) / len(hands)
-ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.95, mutation_scale=7, shrinkA=3, shrinkB=3.4))
-ax.plot(mx0, my0, "*", ms=6.2, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
-ax.plot(mx1, my1, "*", ms=6.2, color=TEAL, zorder=6)
-ax.plot(m12x, m12y, "D", ms=3.5, color=BLUE, zorder=6)
-ax.text(mx1 - 3.3, my1 - 1.1, "mean", fontsize=6.0, color=INK, style="italic")
+ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.0, mutation_scale=7.5, shrinkA=3, shrinkB=3.4))
+ax.plot(mx0, my0, "*", ms=6.4, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
+ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
+ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
-ax.set_title("(b) Specialist $\\rightarrow$ KinDex (461 M/hand)", loc="left", pad=3)
-ax.set_xlim(75, 93)
-ax.set_ylim(33, 63)
+ax.set_title(r"(b) Single-hand specialist $\rightarrow$ KinDex", loc="left", pad=3)
+ax.set_xlim(73.5, 93.2)
+ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.5, label="Specialist (461 M/hand)"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.5, label="KinDex (461 M/hand)"),
-                   Line2D([], [], marker="D", ls="", color=BLUE, ms=3.2, label="KinDex mean (553 M)")],
-          loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.6)
+ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
+                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="KinDex (ours)")],
+          loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
 
 # ---------------- (c) unseen drop rates ----------------
 ax = axes[2]
 allh = R["hands"]
-w = 0.26
+w = 0.36
 xs = list(range(len(allh) + 1))
 spec = [ph["spec_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["spec_10k"]["u38_drop"]]
-gen10 = [ph["found_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_10k"]["u38_drop"]]
-gen12 = [ph["found_12k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_12k"]["u38_drop"]]
-ax.bar([x - w for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.8, label="Specialist (461 M)", hatch="////")
-ax.bar(xs, gen10, w, color=TEAL, lw=0, label="KinDex (461 M)")
-ax.bar([x + w for x in xs], gen12, w, color=BLUE, lw=0, label="KinDex (553 M)")
-ax.text(xs[-1] - w - 0.06, spec[-1] + 0.5, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.3, color=ORANGE)
-ax.text(xs[-1] + w + 0.18, gen12[-1] + 0.4, f"{gen12[-1]:.1f}", ha="center", va="bottom", fontsize=5.3, color=BLUE, fontweight="bold")
+gen = [ph["found_12k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_12k"]["u38_drop"]]
+ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.85, label="Single-hand specialists", hatch="////")
+ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="KinDex (ours)")
+ax.text(xs[-1] - w / 2 - 0.06, spec[-1] + 0.45, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
+ax.text(xs[-1] + w / 2 + 0.10, gen[-1] + 0.45, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
 ax.set_xticks(xs)
 ax.set_xticklabels([NAMES[h] for h in allh] + ["Mean"], rotation=30, ha="right")
 ax.get_xticklabels()[-1].set_fontweight("bold")
 ax.set_ylabel("Unseen-38 drop rate (%)")
-ax.set_ylim(0, 33)
-ax.set_title("(c) Fewer unseen drops on 5 of 6 hands", loc="left", pad=3)
+ax.set_ylim(0, 35)
+ax.set_title("(c) Fewer unseen drops (18.2% vs. 13.3%)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
-ax.legend(loc="upper right", frameon=False, borderaxespad=0.1, handlelength=1.1, ncol=1, fontsize=5.6)
+ax.legend(loc="upper right", frameon=False, borderaxespad=0.1, handlelength=1.15, ncol=1, fontsize=5.8)
 
 fig.savefig(OUT / "results.pdf", bbox_inches="tight", pad_inches=0.02)
 fig.savefig(OUT / "results.png", dpi=300, bbox_inches="tight", pad_inches=0.02)

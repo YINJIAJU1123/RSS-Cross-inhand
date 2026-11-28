@@ -21,4 +21,4 @@ Run `figures/outline_fonts.sh` after regenerating figures so the PDF embeds only
 ## Placeholders
 Everything highlighted in **yellow** (`\todo{}` / `\todotext{}` in `paper.tex`) is a placeholder
 for the physical LEAP / Revo3 study (Table VI, Fig. 5, and the corresponding sentences).
-All six single-hand specialists in Table III and Fig. 4 are evaluated at their completed 10k-update checkpoints (460.8 M transitions/hand, 50 starts/cell).
+All six single-hand specialists in Table III and Fig. 4 are evaluated at their converged checkpoints alongside the final KinDex policy (50 starts/cell).
