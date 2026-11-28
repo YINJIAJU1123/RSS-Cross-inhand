@@ -104,12 +104,12 @@ ax.plot(mx1, my1, "*", ms=6.2, color=TEAL, zorder=6)
 ax.text(mx1 - 3.3, my1 - 1.2, "mean", fontsize=6.0, color=INK, style="italic")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
-ax.set_title("(b) Specialist $\\rightarrow$ generalist (460.8 M/hand)", loc="left", pad=3)
+ax.set_title("(b) Specialist $\\rightarrow$ KinDex (460.8 M/hand)", loc="left", pad=3)
 ax.set_xlim(75, 93)
 ax.set_ylim(33, 60)
 ax.grid(lw=0.35, color="#dfe6ea")
 ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Specialist (per hand)"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="Ours (all hands)")],
+                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="KinDex (all hands)")],
           loc="upper right", frameon=False, borderaxespad=0.1, handletextpad=0.2, bbox_to_anchor=(1.03, 1.02))
 
 # ---------------- (c) drop rates ----------------
@@ -121,7 +121,7 @@ spec = [ph["spec_10k"][h]["s30_drop"] for h in allh]
 gen = [ph["found_10k"][h]["s30_drop"] for h in allh]
 spec.append(R["macro"]["spec_10k"]["s30_drop"]); gen.append(R["macro"]["found_10k"]["s30_drop"])
 ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.8, label="Single-hand specialists", hatch="////")
-ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="Ours (one policy)")
+ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="KinDex (one policy)")
 ax.text(xs[-1] - w / 2 - 0.08, spec[-1] + 0.15, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
 ax.text(xs[-1] + w / 2 + 0.1, gen[-1] + 0.15, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
 ax.set_xticks(xs)

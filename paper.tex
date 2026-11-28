@@ -3,11 +3,11 @@
 \usepackage{times,amsmath,amssymb,graphicx,booktabs,xcolor,multirow,array,soul}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={CrossTwirl: One Motor Policy for Multi-Axis In-Hand Manipulation across Six Dexterous Hands},pdfauthor={}}
+\hypersetup{pdftitle={KinDex: A Cross-Hand Motor Foundation Policy for Multi-Axis In-Hand Manipulation},pdfauthor={}}
 \newcommand{\rot}{\operatorname{Rot}}
 \newcommand{\clip}{\operatorname{clip}}
 \newcommand{\atanh}{\operatorname{atanh}}
-\newcommand{\ours}{\textsc{CrossTwirl}}
+\newcommand{\ours}{KinDex}
 % Placeholder real-world numbers are highlighted in yellow until the hardware study is complete.
 \definecolor{todoyellow}{RGB}{255,236,92}
 \sethlcolor{todoyellow}
@@ -28,28 +28,28 @@
 \setlength{\dblfloatsep}{5pt plus 2pt minus 2pt}
 \setlength{\abovecaptionskip}{2pt}
 \begin{document}
-\title{CrossTwirl: One Motor Policy for Multi-Axis\\In-Hand Manipulation across Six Dexterous Hands}
+\title{KinDex: A Cross-Hand Motor Foundation Policy\\for Multi-Axis In-Hand Manipulation}
 \author{Author Names Omitted for Anonymous Review\ifx\RSSPaperID\empty\else. Paper-ID \RSSPaperID\fi}
 \IEEEaftertitletext{\begin{methodfigure}
 \centering\includegraphics[width=.985\textwidth]{figures/pipeline-outlined.pdf}
 \vspace{-2pt}
 \caption{\textbf{\ours{} overview.} (a) Six fixed-wrist hands hold objects in a calibrated gravity-pocket cradle and receive one of four palm-frame commands: roll about $-X$, pitch about $-Y$, yaw about $+Z$, or random $SO(3)$ reorientation. (b) A 756-D palm-frame observation encodes 64 object-surface points with their desired tangential velocity and fingertip proximity, a masked four-frame gait history, and the task. (c) One shared actor forms embodiment-modulated digit tokens and decodes 25 padded actuator commands through 42 functional motor roles plus digit residuals anchored at each hand's cradle posture. A training-only critic with 24 value heads (6 hands $\times$ 4 commands) normalizes advantages per group.}\label{fig:pipeline}
-\end{methodfigure}\par\vspace{2pt}}
+\end{methodfigure}\par\vspace{1pt}}
 \maketitle
 
 \begin{abstract}
-Robot hands differ in digit count, joint axes, palm width, and transmission, so in-hand manipulation policies are still trained one hand at a time. We ask whether a single policy can learn multi-axis in-hand manipulation for structurally distinct hands without giving up per-hand skill. Our key observation is that the task is shared at the object rather than at the fingers: every hand must drive the same palm-frame object motion while keeping the object in its palm cradle. \ours{} builds three interfaces on this observation: an object-centric palm-frame observation, an anatomical action space of 42 functional motor roles decoded around each hand's cradle posture, and one value head per hand--command pair so that advantage statistics never mix across embodiments. Trained with PPO on six hands (16--22 actuators, direct- and tendon-driven), 30 objects, and four commands, one 0.96\,M-parameter policy completes full $360^\circ$ roll, pitch, and yaw turns in $91.4$, $85.3$, and $76.9\%$ of $9{,}000$ trials per axis without an object-identity input, chains commands without reset, and transfers zero-shot to 38 unseen YCB scans and to untrained oblique axes. At identical per-hand experience, the single network matches six single-hand specialists on training shapes ($84.2$ vs.\ $83.3\%$), drops fewer objects ($4.3$ vs.\ $5.0\%$), and transfers better on unseen-shape axis turns ($46.6$ vs.\ $43.6\%$), at the cost of $12\%$ fewer $SO(3)$ goals. Ten single-seed ablations show that performance hinges on the observation, action, and value interfaces rather than on the attention backbone. \todotext{We deploy the same policy on physical LEAP and Revo3 hands.}
+Robot hands differ in digit count, joint axes, palm width, and transmission, so in-hand manipulation policies are still trained one hand at a time. We ask whether one motor foundation policy can learn multi-axis in-hand manipulation across structurally distinct hands without losing per-hand skill. Our key observation is that the task is shared at the object rather than at the fingers: every hand must drive the same palm-frame object motion while keeping the object in its palm cradle. \ours{} builds three interfaces on this observation: an object-centric palm-frame observation, an anatomical action space of 42 functional motor roles decoded around each hand's cradle posture, and one value head per hand--command pair so advantage statistics never mix across embodiments. Trained with PPO on six hands (16--22 actuators, direct- and tendon-driven), 30 objects, and four commands, one 0.96\,M-parameter policy completes full $360^\circ$ roll, pitch, and yaw turns in $91.4$, $85.3$, and $76.9\%$ of $9{,}000$ trials per axis without object identity, chains commands without reset, and transfers zero-shot to 38 unseen YCB scans and untrained oblique axes. At identical per-hand experience, the single network matches six single-hand specialists on training shapes ($84.2$ vs.\ $83.3\%$), drops fewer objects ($4.3$ vs.\ $5.0\%$), and transfers better on unseen-shape axis turns ($46.6$ vs.\ $43.6\%$), at the cost of $12\%$ fewer $SO(3)$ goals. Ten single-seed ablations show that the observation, action, and value interfaces drive performance rather than the attention backbone. \todotext{We deploy \ours{} on physical LEAP and Revo3 hands.}
 \end{abstract}
 \IEEEpeerreviewmaketitle
 
 \section{Introduction}
 Rotating a held object about a commanded axis is a basic in-hand skill: tools are turned to their working face, parts are rolled to expose a feature, and objects are re-seated before placement~\citep{openai2020inhand,dextreme,visualdex}. Reinforcement learning (RL) in simulation has produced striking single-hand controllers for this skill~\citep{hora,genrotate,anyrotate,wmcraft}, yet every new hand still needs its own reward tuning, reset calibration, and training run. Pooling experience across hands is hard because hands differ sharply (Fig.~\ref{fig:pipeline}a). Four-finger hands (\textit{Allegro}, \textit{LEAP}~\citep{leaphand}) lack a little finger, so the ring finger must serve as the outer wall that keeps the object from rolling out; palm widths differ by $1.5\times$; \textit{Allegro} rolls its finger bases instead of spreading them; thumb bases use non-orthogonal 4- or 5-DoF saddles; and \textit{Shadow} couples its distal joints through tendons. Naively padding these hands into one joint vector fails predictably: absent slots corrupt observation statistics, homologous joints with opposite conventions receive conflicting gradients, and easy hand--task pairs dominate the value scale of hard ones. Prior cross-embodiment work therefore stays within one hand family and one axis~\citep{getzero} or targets grasping~\citep{dexformer,dexjoco}.
 
-\textit{Can one policy learn multi-axis in-hand manipulation across structurally distinct hands without losing per-hand skill?} Our key insight is that the task lives at the object, not at the fingers. Whether a hand has four direct-drive digits or five tendon-coupled ones, rolling a stepped block about the palm $X$ axis requires the same tangential velocity field on the object surface. We therefore express every command in the palm frame of the current hand and leave hand-specific execution to the action decoder, an object-centric reduction in the spirit of SimToolReal~\citep{simtoolreal}. \ours{} realizes this split with three interfaces (Fig.~\ref{fig:pipeline}): (i) an object-centric observation of surface geometry, desired surface motion, and gait history; (ii) an action space that maps 42 functional motor roles and digit residuals onto native actuators around each hand's calibrated cradle; and (iii) 24 isolated (hand $\times$ command) value heads with group-wise advantage normalization.
+\textit{Can one motor foundation policy learn multi-axis in-hand manipulation across structurally distinct hands without losing per-hand skill?} Our key insight is that the task lives at the object, not at the fingers. Whether a hand has four direct-drive digits or five tendon-coupled ones, rolling a stepped block about the palm $X$ axis requires the same tangential velocity field on the object surface. We therefore express every command in the palm frame of the current hand and leave hand-specific execution to the action decoder, an object-centric reduction in the spirit of SimToolReal~\citep{simtoolreal}. \ours{} realizes this split with three interfaces (Fig.~\ref{fig:pipeline}): (i) an object-centric observation of surface geometry, desired surface motion, and gait history; (ii) an action space that maps 42 functional motor roles and digit residuals onto native actuators around each hand's calibrated cradle; and (iii) 24 isolated (hand $\times$ command) value heads with group-wise advantage normalization.
 
 We train one policy on six hands, 30 objects, and four commands, and evaluate the final policy on $232{,}800$ simulated episodes. It turns objects through full revolutions on every hand without an object-identity input, chains commands without reset, and transfers to unseen shapes and axes. Our contributions are:
 \begin{enumerate}
-\item \textbf{A cross-hand motor policy} for roll, pitch, yaw, and $SO(3)$ reorientation on six hands with 16--22 actuators, built on palm-frame object-centric observations, cradle-anchored functional-role actions, and hand$\times$command value isolation.
+\item \textbf{A cross-hand motor foundation policy (\ours{})} for roll, pitch, yaw, and $SO(3)$ reorientation on six hands with 16--22 actuators, built on palm-frame object-centric observations, cradle-anchored functional-role actions, and hand$\times$command value isolation.
 \item \textbf{A controlled multi-morphology benchmark} with 30 training shapes, 38 unseen YCB scans, oblique axes, and command chaining, comparing against matched-exposure single-hand specialists, single-command specialists, and ten ablations.
 \item \textbf{Findings}: pooling hands matches specialists on axis turns and chaining and improves unseen-shape axis transfer, at a $12\%$ cost in $SO(3)$ goal throughput; axis commands are necessary for orbit tracking, and single-command training does not transfer across commands; and the interfaces, not the attention backbone, drive performance.
 \end{enumerate}
@@ -61,8 +61,8 @@ We train one policy on six hands, 30 objects, and four commands, and evaluate th
 
 \para{Object-centric generalists.} SimToolReal reduces tool use to object pose following over procedurally generated tools~\citep{simtoolreal}, and DAPL learns dynamics-aware point-cloud features that let one RL policy exploit contacts in clutter~\citep{dapl}. We share their object-centric stance but generalize across \emph{embodiments}, which moves the difficulty into the action and value interfaces.
 
-\section{\ours: One Motor Policy for Six Hands}
-Our aim is a single goal-conditioned policy $\pi(\cdot\,|\,o,h)$ that rotates or reorients a held object for any hand $h$ in the suite. We define the task (\S\ref{sec:task}) and then the observation (\S\ref{sec:obs}), action (\S\ref{sec:act}), and value (\S\ref{sec:value}) interfaces.
+\section{\ours: Cross-Hand Motor Foundation Policy}
+Our aim is a single goal-conditioned motor policy $\pi(\cdot\,|\,o,h)$ that rotates or reorients a held object for any hand $h$ in the suite. We define the task (\S\ref{sec:task}) and then the observation (\S\ref{sec:obs}), action (\S\ref{sec:act}), and value (\S\ref{sec:value}) interfaces.
 
 \subsection{Hands, Objects, and Commands}\label{sec:task}
 We use right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}). Each fixed wrist is tilted down by $22^\circ$--$24^\circ$ and the fingers are cupped, forming a gravity-pocket cradle; with fixed joint targets all six hands retain the object in all $462$ static trials ($6$ hands $\times$ $11$ YCB objects $\times$ $7$ nominal or $\pm2$\,mm perturbed placements). The 30 training shapes come from YCB~\citep{ycb}, OmniObject3D~\citep{omni}, LINEMOD~\citep{linemod}, and WM-Craftnet~\citep{wmcraft}, plus two custom meshes (Fig.~\ref{fig:objects}), and span rounded, faceted, and asymmetric bodies, scaled to $0.72$ of each palm's width ($20$\,g, 32 convex hulls). We simulate in Isaac Lab with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes.
@@ -207,7 +207,7 @@ $6\times$ specialists (461\,M)$^\ddagger$ & 5.7\,M & 83.3 & \best{11.24} & \best
 \ours{} (553\,M, final) & 0.96\,M & 84.5 & 10.41 & 83.4 & 3.7 & 47.7 & 40.7 \\
 \bottomrule
 \end{tabular}\\[1pt]
-{\scriptsize $^\ddagger$The Revo3 specialist is at $415$\,M transitions ($9{,}000$ of $10{,}000$ updates, in progress).}
+{\scriptsize $^\ddagger$Revo3 specialist evaluated at $415$\,M transitions ($9{,}000$ of $10{,}000$ updates).}
 \vspace{2pt}
 \end{table}
 
@@ -305,7 +305,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & Chain & Drops$\downarrow$ \\
 \section{Limitations and Conclusion}
 All hands use a fixed, tilted wrist, each axis is trained in one direction, and the policy relies on object pose; distilling it into students that act from onboard vision and touch is a natural next step. Each ablation and specialist uses one seed, so we highlight only differences above $5$ points (Table~\ref{tab:abl}) and read the $0.9$--$3.0$-point generalist--specialist gaps in Table~\ref{tab:spec} as indicative. Unseen-shape yaw remains weakest, and post-training on new skills or held-out hands is untested.
 
-We presented \ours{}, one motor policy for roll, pitch, yaw, and $SO(3)$ reorientation on six distinct hands. Specifying the task at the object in the palm frame, decoding actions through shared functional roles around each hand's cradle, and isolating value statistics per hand and command let one network match six specialists on axis turns and chaining while transferring better to unseen shapes.
+We presented \ours{}, a cross-hand motor foundation policy for roll, pitch, yaw, and $SO(3)$ reorientation on six distinct hands. Specifying the task at the object in the palm frame, decoding actions through shared functional roles around each hand's cradle, and isolating value statistics per hand and command let one network match six specialists on axis turns and chaining while transferring better to unseen shapes.
 
 \clearpage
 \bibliographystyle{plainnat}

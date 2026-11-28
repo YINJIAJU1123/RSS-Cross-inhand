@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Filmstrip of the final CrossTwirl policy (iteration 12000) on all six hands.
+"""Filmstrip of the final KinDex policy (iteration 12000) on all six hands.
 
 Each row is one deterministic rollout recorded with six_hand.play (300 hold steps followed
 by 300 policy steps at 30 Hz) and rendered from the native visual meshes with six_hand.render.
