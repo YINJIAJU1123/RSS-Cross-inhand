@@ -85,8 +85,7 @@ def unseen(r):
 
 
 hands = R["hands"]
-LABELS = {**NAMES, "revo3": r"Revo3$^\ddagger$"}
-offsets = {"revo3": (0.5, -1.6), "leap": (-3.1, -0.4), "allegro": (-1.0, -2.6), "wuji": (0.5, 0.7), "shadow": (0.5, -1.8), "sharpa": (-2.3, 1.2)}
+offsets = {"revo3": (0.5, -1.6), "leap": (0.55, -0.4), "allegro": (-0.9, -2.6), "wuji": (0.55, 0.6), "shadow": (0.5, -1.8), "sharpa": (-2.5, 1.3)}
 sx, sy, gx, gy = [], [], [], []
 for h in hands:
     s, g = ph["spec_10k"][h], ph["found_10k"][h]
@@ -96,42 +95,47 @@ for h in hands:
     ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
     ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
     dx, dy = offsets[h]
-    ax.text(x1 + dx, y1 + dy, LABELS[h], fontsize=6.0, color=INK)
+    ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
-ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.9, mutation_scale=7, shrinkA=3, shrinkB=3.4))
+m12x = sum(seen(ph["found_12k"][h]) for h in hands) / len(hands)
+m12y = sum(unseen(ph["found_12k"][h]) for h in hands) / len(hands)
+ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.95, mutation_scale=7, shrinkA=3, shrinkB=3.4))
 ax.plot(mx0, my0, "*", ms=6.2, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
 ax.plot(mx1, my1, "*", ms=6.2, color=TEAL, zorder=6)
-ax.text(mx1 - 3.3, my1 - 1.2, "mean", fontsize=6.0, color=INK, style="italic")
+ax.plot(m12x, m12y, "D", ms=3.5, color=BLUE, zorder=6)
+ax.text(mx1 - 3.3, my1 - 1.1, "mean", fontsize=6.0, color=INK, style="italic")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
-ax.set_title("(b) Specialist $\\rightarrow$ KinDex (460.8 M/hand)", loc="left", pad=3)
+ax.set_title("(b) Specialist $\\rightarrow$ KinDex (461 M/hand)", loc="left", pad=3)
 ax.set_xlim(75, 93)
-ax.set_ylim(33, 60)
+ax.set_ylim(33, 63)
 ax.grid(lw=0.35, color="#dfe6ea")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Specialist (per hand)"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="KinDex (all hands)")],
-          loc="upper right", frameon=False, borderaxespad=0.1, handletextpad=0.2, bbox_to_anchor=(1.03, 1.02))
+ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.5, label="Specialist (461 M/hand)"),
+                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.5, label="KinDex (461 M/hand)"),
+                   Line2D([], [], marker="D", ls="", color=BLUE, ms=3.2, label="KinDex mean (553 M)")],
+          loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.6)
 
-# ---------------- (c) drop rates ----------------
+# ---------------- (c) unseen drop rates ----------------
 ax = axes[2]
 allh = R["hands"]
-w = 0.38
+w = 0.26
 xs = list(range(len(allh) + 1))
-spec = [ph["spec_10k"][h]["s30_drop"] for h in allh]
-gen = [ph["found_10k"][h]["s30_drop"] for h in allh]
-spec.append(R["macro"]["spec_10k"]["s30_drop"]); gen.append(R["macro"]["found_10k"]["s30_drop"])
-ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.8, label="Single-hand specialists", hatch="////")
-ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="KinDex (one policy)")
-ax.text(xs[-1] - w / 2 - 0.08, spec[-1] + 0.15, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
-ax.text(xs[-1] + w / 2 + 0.1, gen[-1] + 0.15, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
+spec = [ph["spec_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["spec_10k"]["u38_drop"]]
+gen10 = [ph["found_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_10k"]["u38_drop"]]
+gen12 = [ph["found_12k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_12k"]["u38_drop"]]
+ax.bar([x - w for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.8, label="Specialist (461 M)", hatch="////")
+ax.bar(xs, gen10, w, color=TEAL, lw=0, label="KinDex (461 M)")
+ax.bar([x + w for x in xs], gen12, w, color=BLUE, lw=0, label="KinDex (553 M)")
+ax.text(xs[-1] - w - 0.06, spec[-1] + 0.5, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.3, color=ORANGE)
+ax.text(xs[-1] + w + 0.18, gen12[-1] + 0.4, f"{gen12[-1]:.1f}", ha="center", va="bottom", fontsize=5.3, color=BLUE, fontweight="bold")
 ax.set_xticks(xs)
-ax.set_xticklabels([LABELS[h] for h in allh] + ["Mean"], rotation=30, ha="right")
+ax.set_xticklabels([NAMES[h] for h in allh] + ["Mean"], rotation=30, ha="right")
 ax.get_xticklabels()[-1].set_fontweight("bold")
-ax.set_ylabel("Drop rate on Seen-30 (%)")
-ax.set_ylim(0, 10.5)
-ax.set_title("(c) Fewer drops on 5 of 6 hands", loc="left", pad=3)
+ax.set_ylabel("Unseen-38 drop rate (%)")
+ax.set_ylim(0, 33)
+ax.set_title("(c) Fewer unseen drops on 5 of 6 hands", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
-ax.legend(loc="upper right", frameon=False, borderaxespad=0.1, handlelength=1.2, ncol=1)
+ax.legend(loc="upper right", frameon=False, borderaxespad=0.1, handlelength=1.1, ncol=1, fontsize=5.6)
 
 fig.savefig(OUT / "results.pdf", bbox_inches="tight", pad_inches=0.02)
 fig.savefig(OUT / "results.png", dpi=300, bbox_inches="tight", pad_inches=0.02)

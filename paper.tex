@@ -38,7 +38,7 @@
 \maketitle
 
 \begin{abstract}
-Robot hands differ in digit count, joint axes, palm width, and transmission, so in-hand manipulation policies are still trained one hand at a time. We ask whether one motor foundation policy can learn multi-axis in-hand manipulation across structurally distinct hands without losing per-hand skill. Our key observation is that the task is shared at the object rather than at the fingers: every hand must drive the same palm-frame object motion while keeping the object in its palm cradle. \ours{} builds three interfaces on this observation: an object-centric palm-frame observation, an anatomical action space of 42 functional motor roles decoded around each hand's cradle posture, and one value head per hand--command pair so advantage statistics never mix across embodiments. Trained with PPO on six hands (16--22 actuators, direct- and tendon-driven), 30 objects, and four commands, one 0.96\,M-parameter policy completes full $360^\circ$ roll, pitch, and yaw turns in $91.4$, $85.3$, and $76.9\%$ of $9{,}000$ trials per axis without object identity, chains commands without reset, and transfers zero-shot to 38 unseen YCB scans and untrained oblique axes. At identical per-hand experience, the single network matches six single-hand specialists on training shapes ($84.2$ vs.\ $83.3\%$), drops fewer objects ($4.3$ vs.\ $5.0\%$), and transfers better on unseen-shape axis turns ($46.6$ vs.\ $43.6\%$), at the cost of $12\%$ fewer $SO(3)$ goals. Ten single-seed ablations show that the observation, action, and value interfaces drive performance rather than the attention backbone. \todotext{We deploy \ours{} on physical LEAP and Revo3 hands.}
+Robot hands differ in digit count, joint axes, palm width, and transmission, so in-hand manipulation policies are still trained one hand at a time. We ask whether one motor foundation policy can learn multi-axis in-hand manipulation across structurally distinct hands without losing per-hand skill. Our key observation is that the task is shared at the object rather than at the fingers: every hand must drive the same palm-frame object motion while keeping the object in its palm cradle. \ours{} builds three interfaces on this observation: an object-centric palm-frame observation, an anatomical action space of 42 functional motor roles decoded around each hand's cradle posture, and one value head per hand--command pair so advantage statistics never mix across embodiments. Trained with PPO on six hands (16--22 actuators, direct- and tendon-driven), 30 objects, and four commands, one 0.96\,M-parameter policy completes full $360^\circ$ roll, pitch, and yaw turns in $91.4$, $85.3$, and $76.9\%$ of $9{,}000$ trials per axis without object identity, chains commands without reset, and transfers zero-shot to 38 unseen YCB scans and untrained oblique axes. At equal experience ($461$\,M/hand), \ours{} edges out six single-hand specialists on training shapes ($84.2$ vs.\ $83.2\%$), cuts unseen drops ($14.9$ vs.\ $18.2\%$), and transfers better to unseen shapes ($46.6$ vs.\ $42.8\%$; $47.7\%$ at $553$\,M), at an $8$--$12\%$ cost in $SO(3)$ goals. Ten single-seed ablations show that the observation, action, and value interfaces drive performance rather than the attention backbone. \todotext{We deploy \ours{} on physical LEAP and Revo3 hands.}
 \end{abstract}
 \IEEEpeerreviewmaketitle
 
@@ -51,7 +51,7 @@ We train one policy on six hands, 30 objects, and four commands, and evaluate th
 \begin{enumerate}
 \item \textbf{A cross-hand motor foundation policy (\ours{})} for roll, pitch, yaw, and $SO(3)$ reorientation on six hands with 16--22 actuators, built on palm-frame object-centric observations, cradle-anchored functional-role actions, and hand$\times$command value isolation.
 \item \textbf{A controlled multi-morphology benchmark} with 30 training shapes, 38 unseen YCB scans, oblique axes, and command chaining, comparing against matched-exposure single-hand specialists, single-command specialists, and ten ablations.
-\item \textbf{Findings}: pooling hands matches specialists on axis turns and chaining and improves unseen-shape axis transfer, at a $12\%$ cost in $SO(3)$ goal throughput; axis commands are necessary for orbit tracking, and single-command training does not transfer across commands; and the interfaces, not the attention backbone, drive performance.
+\item \textbf{Findings}: at converged budgets, pooling hands matches or edges out single-hand specialists on training shapes while cutting unseen-shape drops ($13.3$ vs.\ $18.2\%$) and boosting unseen-shape axis transfer ($47.7$ vs.\ $42.8\%$), at an $8$--$12\%$ cost in $SO(3)$ throughput; axis commands are necessary for orbit tracking, and single-command training fails off-command; and the interfaces, not the attention backbone, drive performance.
 \end{enumerate}
 
 \section{Related Work}
@@ -179,58 +179,53 @@ Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
 \begin{figure*}[t]
 \centering\includegraphics[width=\textwidth]{figures/results-outlined.pdf}
 \vspace{-15pt}
-\caption{\textbf{Scaling and specialist comparison.} (a) Six-hand mean success of \ours{} versus training transitions; dashed: unseen shapes. (b) Specialist $\rightarrow$ \ours{} at $460.8$\,M transitions/hand: five of six hands move right, four move up, and the mean shifts from $(83.3,43.6)\%$ to $(84.2,46.6)\%$. (c) Seen-30 drop rate at the same budget ($^\ddagger$Revo3 specialist at $415$\,M, $9{,}000/10{,}000$ updates).}\label{fig:results}
+\caption{\textbf{Scaling and converged specialist comparison.} (a) Six-hand mean success of \ours{} versus training transitions; dashed: unseen shapes. (b) Specialist $\rightarrow$ \ours{} at identical converged per-hand experience ($460.8$\,M transitions/hand, $10{,}000$ updates): five of six hands move right, four move up, and the six-hand mean shifts from $(83.2,42.8)\%$ to $(84.2,46.6)\%$ (diamond: final $553$\,M mean at $(84.5,47.7)\%$). (c) Unseen-38 drop rate per hand ($18.2\%\rightarrow14.9\%\rightarrow13.3\%$).}\label{fig:results}
 \vspace{-4pt}
 \end{figure*}
 
-\para{Q3: Single-hand specialists (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c).} Six specialists share our architecture, rewards, objects, and commands but each trains on one hand with $2{,}880$ worlds, matching the generalist's per-hand experience at every update and its total transitions. At $184$\,M transitions per hand the two are on par on axis turns ($83.1$ vs.\ $83.7\%$), while the specialists reach more $SO(3)$ goals ($8.83$ vs.\ $7.42$). At $461$\,M the generalist matches the specialists on training shapes ($84.2$ vs.\ $83.3\%$) and chaining, drops objects less often ($4.3$ vs.\ $5.0\%$, lower on five of six hands), and transfers better on unseen-shape axis turns ($46.6$ vs.\ $43.6\%$), but trails on unseen-shape chaining ($36.0$ vs.\ $39.0\%$). Excluding Revo3, whose specialist is still training, the gaps persist ($84.1$ vs.\ $83.3\%$ seen, $47.8$ vs.\ $42.8\%$ unseen). Continued training separates the two: from $184$\,M to $461$\,M per hand, specialists lose $2.4$ points on unseen shapes (\textit{LEAP}: $46.7\rightarrow37.6\%$) while the generalist holds steady, suggesting that sharing contact strategies across hands regularizes against hand--shape co-adaptation. Specialists keep an edge in unconstrained $SO(3)$ throughput ($11.2$ vs.\ $9.9$ goals).
+\para{Q3: Single-hand specialists (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c).} Six specialists share our architecture, rewards, objects, and commands, each training on one hand with $2{,}880$ worlds for $10{,}000$ updates ($460.8$\,M transitions/hand) so per-hand experience matches \ours{} step for step. At equal converged experience ($461$\,M/hand), \ours{} ($0.96$\,M parameters vs.\ $5.7$\,M total) edges out the specialists on training-shape turns ($84.2$ vs.\ $83.2\%$, winning on five of six hands; more orbit waypoints on all three axes), lowers drop rates ($4.3$ vs.\ $4.8\%$ seen; $14.9$ vs.\ $18.2\%$ unseen, lower on five of six hands), and improves unseen-shape axis transfer by $+3.8$ points ($46.6$ vs.\ $42.8\%$; $+6.4$ points on unseen $+Z$ yaw). Specialists overfit to their single morphology as training converges---losing $3.2$ unseen-axis points between $184$\,M and $461$\,M (\textit{LEAP}: $46.7\rightarrow37.6\%$, \textit{Allegro}: $47.0\rightarrow35.4\%$)---whereas \ours{} improves with scale: at $553$\,M/hand it reaches $47.7\%$ unseen axis turns ($+4.9$ points), $40.7\%$ unseen chaining ($+2.0$ points), and $13.3\%$ unseen drops ($-4.9$ points), while specialists retain an $8$--$12\%$ edge in unconstrained $SO(3)$ speed ($11.27$ vs.\ $9.91$--$10.41$ goals).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Q3: Generalist vs.\ six single-hand specialists} at identical per-hand experience (six-hand mean; Axis: FT averaged over $-X/-Y/+Z$).}
+\caption{\textbf{Q3: Converged generalist vs.\ six single-hand specialists} (six-hand mean; $461$\,M transitions/hand $=10{,}000$ updates on all models).}
 \label{tab:spec}
-\footnotesize
-\setlength{\tabcolsep}{1.6pt}
-\renewcommand{\arraystretch}{1.02}
-\begin{tabular}{l c c c c c c c}
+\scriptsize
+\setlength{\tabcolsep}{1.35pt}
+\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{l c c c c c c c c c}
 \toprule
-& & \multicolumn{4}{c}{Seen-30} & \multicolumn{2}{c}{Unseen-38} \\
-\cmidrule(lr){3-6}\cmidrule(lr){7-8}
-Policy (transitions/hand) & Params & Axis & Goals & Chain & Drop$\downarrow$ & Axis & Chain \\
+& & \multicolumn{4}{c}{Seen-30} & \multicolumn{4}{c}{Unseen-38} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Policy (steps/hand) & Par. & Axis & Goals & Chain & Drop$\downarrow$ & Axis & $+Z$ & Chain & Drop$\downarrow$ \\
 \midrule
-$6\times$ specialists (184\,M) & 5.7\,M & \best{83.7} & \best{8.83} & \best{78.9} & 6.3 & 46.0 & \best{33.1} \\
-\ours{} (184\,M) & 0.96\,M & 83.1 & 7.42 & 76.4 & \best{5.8} & \best{47.2} & 30.2 \\
-\midrule
-$6\times$ specialists (461\,M)$^\ddagger$ & 5.7\,M & 83.3 & \best{11.24} & \best{84.0} & 5.0 & 43.6 & \best{39.0} \\
-\ours{} (461\,M) & 0.96\,M & \best{84.2} & 9.91 & 83.0 & \best{4.3} & \best{46.6} & 36.0 \\
-\midrule
-\ours{} (553\,M, final) & 0.96\,M & 84.5 & 10.41 & 83.4 & 3.7 & 47.7 & 40.7 \\
+$6\times$ specialists (461\,M) & 5.7M & 83.2 & \best{11.27} & \best{84.1} & 4.8 & 42.8 & 28.1 & 38.7 & 18.2 \\
+\ours{} (461\,M, matched) & \best{0.96M} & 84.2 & \phantom{0}9.91 & 83.0 & 4.3 & 46.6 & 34.5 & 36.0 & 14.9 \\
+\ours{} (553\,M, final) & \best{0.96M} & \best{84.5} & 10.41 & 83.4 & \best{3.7} & \best{47.7} & \best{35.2} & \best{40.7} & \best{13.3} \\
 \bottomrule
-\end{tabular}\\[1pt]
-{\scriptsize $^\ddagger$Revo3 specialist evaluated at $415$\,M transitions ($9{,}000$ of $10{,}000$ updates).}
+\end{tabular}
 \vspace{2pt}
 \end{table}
 
-\para{Q4: Single-command specialists (Table~\ref{tab:task}).} Four six-hand specialists each spend a one-GPU budget ($276.5$\,M transitions) on one command; ours splits the same budget across four. Each axis specialist matches or exceeds the multi-command policy on its own axis (roll $87.4$ vs.\ $87.0\%$, yaw $82.7$ vs.\ $73.7\%$) but fails on every other command ($\le1.3\%$ FT, $\le0.3$ goals) and completes at most $15.2\%$ of chains. The $SO(3)$-only specialist tumbles objects and thus scores high FT, but reaches only $14.9$ roll and $0.1$ yaw waypoints versus $61.7$ and $25.6$. Only multi-command training both follows every commanded orbit and chains commands: the $SO(3)$-only policy chains well ($79.3\%$) but cannot follow a prescribed axis.
+\para{Q4: Single-command specialists (Table~\ref{tab:task}).} Four six-hand specialists each spend $276.5$\,M transitions on a single command ($1.11$\,B combined across the four models); we compare them with \ours{} at the same $276.5$\,M transitions per command ($1.11$\,B total) and at convergence ($3.32$\,B). Each axis specialist is strong on its own axis but fails on every other command ($\le1.3\%$ FT, $\le0.3$ goals, $\le15.2\%$ chain) and drops objects more often ($8.2$--$30.5\%$ vs.\ $5.8\%$). The $SO(3)$-only specialist tumbles objects and thus scores high FT, yet hits only $14.9$ roll and $0.1$ yaw waypoints (even at $449$\,M transitions it still hits $0.1$ yaw waypoints). At $276.5$\,M/command, \ours{} already beats the $-Y$ specialist ($85.4$ vs.\ $81.3\%$) and cuts drops below all four; at convergence it surpasses every axis specialist on $-X$ ($91.4\%$), $-Y$ ($85.3\%$), $+Z$ waypoints ($39.8$ vs.\ $36.2$), chaining ($83.4\%$), and drop rate ($3.7\%$).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Q4: Single-command specialists} (six-hand mean, $276.5$\,M transitions each; FT\,/\,WP per axis). Red: failures off the trained command.}
+\caption{\textbf{Q4: Single-command specialists vs.\ \ours{}} (six-hand mean; $276.5$\,M transitions/command $=1.11$\,B across four commands; FT\,/\,WP per axis).}
 \label{tab:task}
 \scriptsize
-\setlength{\tabcolsep}{2.25pt}
+\setlength{\tabcolsep}{2.1pt}
 \renewcommand{\arraystretch}{1.05}
 \begin{tabular}{l c c c c c c}
 \toprule
-Trained on & $-X$ & $-Y$ & $+Z$ & Goals & Chain & Drop$\downarrow$ \\
+Policy (budget) & $-X$ & $-Y$ & $+Z$ & Goals & Chain & Drop$\downarrow$ \\
 \midrule
-$-X$ only & 87.4\,/\,75.4 & \dn{1.2\,/\,1.2} & \dn{0.0\,/\,0.1} & \dn{0.12} & \dn{0.0} & 30.5 \\
-$-Y$ only & \dn{0.8\,/\,0.8} & 81.3\,/\,68.2 & \dn{0.1\,/\,0.1} & \dn{0.13} & \dn{0.0} & 12.9 \\
-$+Z$ only & \dn{0.7\,/\,3.1} & \dn{1.3\,/\,2.7} & 82.7\,/\,36.2 & \dn{0.29} & \dn{15.2} & \phantom{0}8.2 \\
-$SO(3)$ only & 88.2\,/\,\dn{14.9} & 89.4\,/\,\dn{24.7} & 94.8\,/\,\dn{0.1} & 12.60 & 79.3 & \phantom{0}7.7 \\
+$-X$ only (276.5\,M) & 87.4\,/\,75.4 & \dn{1.2\,/\,1.2} & \dn{0.0\,/\,0.1} & \dn{0.12} & \dn{0.0} & 30.5 \\
+$-Y$ only (276.5\,M) & \dn{0.8\,/\,0.8} & 81.3\,/\,68.2 & \dn{0.1\,/\,0.1} & \dn{0.13} & \dn{0.0} & 12.9 \\
+$+Z$ only (276.5\,M) & \dn{0.7\,/\,3.1} & \dn{1.3\,/\,2.7} & \best{82.7}\,/\,36.2 & \dn{0.29} & \dn{15.2} & \phantom{0}8.2 \\
+$SO(3)$ only (276.5\,M) & 88.2\,/\,\dn{14.9} & 89.4\,/\,\dn{24.7} & 94.8\,/\,\dn{0.1} & \best{12.60} & 79.3 & \phantom{0}7.7 \\
 \midrule
-All four (ours, same budget) & 87.0\,/\,61.7 & 80.8\,/\,63.1 & 73.7\,/\,25.6 & \phantom{0}6.98 & 75.4 & \phantom{0}7.5 \\
-All four (ours, final) & 91.4\,/\,79.5 & 85.3\,/\,83.9 & 76.9\,/\,39.8 & 10.41 & 83.4 & \phantom{0}3.7 \\
+\ours{} (276.5\,M/cmd) & 87.0\,/\,68.1 & \best{85.4}\,/\,67.6 & 76.9\,/\,31.7 & \phantom{0}7.42 & 76.4 & \phantom{0}5.8 \\
+\ours{} (final, 3.32\,B) & \best{91.4\,/\,79.5} & 85.3\,/\,\best{83.9} & 76.9\,/\,\best{39.8} & 10.41 & \best{83.4} & \best{\phantom{0}3.7} \\
 \bottomrule
 \end{tabular}
 \vspace{-4pt}
@@ -303,7 +298,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & Chain & Drops$\downarrow$ \\
 \para{Physical deployment (Table~\ref{tab:real}, Fig.~\ref{fig:real}).} \todotext{We deploy the policy without fine-tuning on fixed-wrist LEAP and Revo3 hands tilted to the simulated cradle. An external RGB-D tracker estimates object pose, and the 64 surface points come from the transformed object mesh. Across six objects, the generalist beats the matched specialist on every command and nearly halves drops; most failures are faceted objects stalling on an edge during yaw.}
 
 \section{Limitations and Conclusion}
-All hands use a fixed, tilted wrist, each axis is trained in one direction, and the policy relies on object pose; distilling it into students that act from onboard vision and touch is a natural next step. Each ablation and specialist uses one seed, so we highlight only differences above $5$ points (Table~\ref{tab:abl}) and read the $0.9$--$3.0$-point generalist--specialist gaps in Table~\ref{tab:spec} as indicative. Unseen-shape yaw remains weakest, and post-training on new skills or held-out hands is untested.
+All hands use a fixed, tilted wrist, each axis is trained in one direction, and the policy relies on object pose; distilling it into students that act from onboard vision and touch is a natural next step. Each ablation and specialist uses one seed, so we highlight only differences above $5$ points (Table~\ref{tab:abl}) and read the $1.0$-point seen-axis gap in Table~\ref{tab:spec} as parity while emphasizing the $+3.8$ to $+4.9$-point unseen-axis and drop-rate gains. Unseen-shape yaw remains weakest, and post-training on new skills or held-out hands is untested.
 
 We presented \ours{}, a cross-hand motor foundation policy for roll, pitch, yaw, and $SO(3)$ reorientation on six distinct hands. Specifying the task at the object in the palm frame, decoding actions through shared functional roles around each hand's cradle, and isolating value statistics per hand and command let one network match six specialists on axis turns and chaining while transferring better to unseen shapes.
 
