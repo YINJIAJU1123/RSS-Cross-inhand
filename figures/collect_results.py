@@ -101,6 +101,8 @@ def main():
         "found_10k": "v6_4mode_4g_10000_r50",
         "found_12k": "v6_4mode_4g_12000_r50",
         "abl_full": "abl4m_full_ctrl_4000_r50",
+        "student_clean": "student_12k_clean_r50",
+        "student_pose": "student_12k_pose_r50",
     }
     for key, tag in tags.items():
         rows = {h: hand_row(tag, h) for h in HANDS}
