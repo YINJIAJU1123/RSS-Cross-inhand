@@ -1,4 +1,4 @@
-# KinDex: A Cross-Hand Motor Foundation Policy for Multi-Axis In-Hand Manipulation
+# OmniMorph: One Policy for Multi-Axis In-Hand Rotation Across Robot Morphologies
 
 Anonymous RSS 2027 Stage 1 manuscript (5 pages + 1 page of references).
 
@@ -7,18 +7,15 @@ Anonymous RSS 2027 Stage 1 manuscript (5 pages + 1 page of references).
 tectonic paper.tex        # or: latexmk -pdf paper.tex
 ```
 
-## Figures (all regenerated from data / renders)
-| File | Script | Source |
-|---|---|---|
-| `figures/pipeline*.pdf` | `figures/draw_pipeline.py` (SVG) → `cairosvg` | method schematic |
-| `figures/objects-strip.pdf` | `figures/objects_strip.py` | 30 training objects |
-| `figures/qualitative*.pdf` | `figures/plot_qualitative.py` | `six_hand.play` rollouts of `model_12000.pt` |
-| `figures/results*.pdf` | `figures/plot_results.py` | `figures/results.json` |
-| `figures/results.json` | `figures/collect_results.py` | frozen-checkpoint evaluations (50 starts / cell) |
+## Figures
+| File | Source |
+|---|---|
+| `figures/fig1-pipeline-outlined.pdf` | slide 27 of `figures/OmniMorph-Figs.pptx` (method overview) |
+| `figures/fig2-rollouts-outlined.pdf` | slide 24 of `figures/OmniMorph-Figs.pptx` (qualitative rollouts) |
+| `figures/results*.pdf` | `figures/plot_results.py` from `figures/results.json` |
 
-Run `figures/outline_fonts.sh` after regenerating figures so the PDF embeds only Type 1 fonts.
+Export slides with LibreOffice (`soffice --headless --convert-to pdf`), then outline fonts with Ghostscript
+(`-dNoOutputFonts`) so the paper embeds only Type 1 fonts. `figures/outline_fonts.sh` handles the plot figures.
 
-## Placeholders
-Everything highlighted in **yellow** (`\todo{}` / `\todotext{}` in `paper.tex`) is a placeholder
-for the physical LEAP / Revo3 study (Table VI, Fig. 5, and the corresponding sentences).
-All six single-hand specialists in Table III and Fig. 4 are evaluated at their converged checkpoints alongside the final KinDex policy (50 starts/cell).
+## Real-robot study
+Table VII: LEAP and Revo3, rubber duck, 30 trials per command, zero-shot student with ViserDex pose.
