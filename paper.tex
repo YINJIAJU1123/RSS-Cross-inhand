@@ -34,7 +34,7 @@
 \IEEEaftertitletext{\begin{methodfigure}
 \centering\includegraphics[width=.985\textwidth]{figures/pipeline-outlined.pdf}
 \vspace{-2pt}
-\caption{\textbf{\ours{} overview.} (a) Six fixed-wrist hands hold an object in a palm-up cradle and receive one of four palm-frame commands: roll ($-X$), pitch ($-Y$), yaw ($+Z$), or random $SO(3)$ reorientation. (b) The observation describes the object, not the hand: surface points with their desired motion and fingertip proximity, a short gait history, and the command. (c) One shared actor decodes per-finger tokens into each hand's actuators through 42 functional motor roles anchored at its cradle posture. A training-only critic keeps one value head per hand--command pair.}\label{fig:pipeline}
+\caption{\textbf{\ours{} overview.} (a) Six fixed-wrist hands with different finger counts, actuators, and transmissions receive one of four commands in their own palm frame. (b) The observation describes the object rather than the hand: surface points with their desired motion and fingertip proximity, plus a short gait history. (c) One shared policy turns per-finger tokens, conditioned on a hand descriptor $e_h$, into 42 functional motor roles and per-finger residuals, decoded around each hand's cradle pose. (d) The same output maps onto each hand's native actuators; absent slots are masked. During training only, a critic with one value head per (hand, command) normalizes advantages per group.}\label{fig:pipeline}
 \end{methodfigure}\par\vspace{1pt}}
 \maketitle
 
