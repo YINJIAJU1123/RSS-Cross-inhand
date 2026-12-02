@@ -163,7 +163,7 @@ Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 &
 \end{table*}
 
 \section{Experiments}
-We design the experiments to answer four questions. \textbf{Q1:} Can one policy master six hands and four commands and generalize zero-shot? \textbf{Q2:} Does joint training outperform single-hand and single-command specialists? \textbf{Q3:} Which interface components matter most? \textbf{Q4:} Can the policy be distilled and deployed zero-shot on physical hands?
+We design the experiments to answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does pooling hands hurt or help versus single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which components matter? \textbf{Q6:} Can it be distilled for deployment?
 
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft} (\emph{Seen-30}) and test zero-shot transfer on 38 unseen YCB objects (\emph{Unseen-38}). All policies are trained in Isaac Lab~\citep{orbit} with Newton ($120$\,Hz physics, $30$\,Hz control, $10$\,s episodes) on a single NVIDIA H100 GPU.
