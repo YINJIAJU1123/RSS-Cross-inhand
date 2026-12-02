@@ -39,10 +39,10 @@
 \author{Author Names Omitted for Anonymous Review\ifx\RSSPaperID\empty\else. Paper-ID \RSSPaperID\fi}
 \maketitle
 \begin{figure*}[t]
-\centering\includegraphics[width=0.9\textwidth,trim=56 3 56 2,clip]{figures/fig1-pipeline-outlined.pdf}
-\vspace{-14pt}
+\centering\includegraphics[width=0.90\textwidth,trim=56 0 56 0,clip]{figures/fig1-pipeline-outlined.pdf}
+\vspace{1pt}
 \caption{\textbf{\ours{} overview.} Left: each hand provides its state, the object point cloud, a palm-frame command $g_t$, and a short history $H_t$. Middle: one shared actor conditions finger tokens on the hand (FiLM), mixes active fingers with masked attention, and decodes 42 functional motor roles plus per-finger residuals around each hand's cradle pose. A training-only critic keeps one value head per (hand, command). Right: the output becomes each hand's native motor targets, with absent slots masked.}\label{fig:pipeline}
-\vspace{-6pt}
+\vspace{-5pt}
 \end{figure*}
 
 \begin{abstract}
@@ -76,48 +76,76 @@ Our contributions are:
 \section{Method}
 \begin{figure*}[t]
 \centering
-\begin{minipage}[c]{0.765\textwidth}
-\includegraphics[width=\linewidth,trim=111 3 111 2,clip]{figures/fig2-rollouts-outlined.pdf}
+\begin{minipage}[c]{0.75\textwidth}
+\includegraphics[width=\linewidth,trim=111 2 111 2,clip]{figures/fig2-rollouts-outlined.pdf}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.215\textwidth}
-\caption{\textbf{One policy, six hands, four commands.} Deterministic rollouts of the final \ours{} policy. Left: axis rotation (\textit{Allegro} rolls a duck, \textit{Shadow} pitches a corner block, \textit{LEAP} yaws a Rubik's cube). Right: $SO(3)$ reorientation toward the goal shown at far right (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}). Times are seconds after the policy takes over.}\label{fig:qual}
+\begin{minipage}[c]{0.23\textwidth}
+\caption{\textbf{One policy, six hands, four commands.} Deterministic rollouts of the final \ours{} policy. Left: axis rotation (\textit{Allegro} rolls a duck, \textit{Shadow} pitches a corner block, \textit{LEAP} yaws a Rubik's cube). Right: $SO(3)$ reorientation toward the goal at far right (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}). Times are seconds after takeover.}\label{fig:qual}
 \end{minipage}
-\vspace{-8pt}
+\vspace{-5pt}
 \end{figure*}
-\ours{} is one goal-conditioned policy $\pi(\cdot\,|\,o,h)$ that rotates or reorients a held object for any hand $h$ in our suite.
+\ours{} is a single goal-conditioned policy $\pi_\theta(u_t\,|\,o_t,h)$ that rotates or reorients a held object across a suite of robot hands $h\in\mathcal{H}$.
 
 \subsection{Problem Formulation}\label{sec:task}
-Each hand operates with a fixed, slightly tilted wrist and cupped fingers, forming a palm-up \emph{cradle} that holds the object even when the fingers stay still. At each reset we sample one of four palm-frame commands with probabilities $(0.2,0.2,0.3,0.3)$: continuous rotation about palm axis $a\in\{-X,-Y,+Z\}$, or random $SO(3)$ reorientation. Axis waypoints are anchored to the initial orientation $R_0$,
-\begin{equation}
- R_k^\star=\rot(a,\, k\pi/8)\,R_0,\qquad k=1,2,\ldots,
- \label{eq:goal}
-\end{equation}
-so errors do not pile up across $22.5^\circ$ steps. A waypoint counts as reached within $11^\circ$ ($X/Y$) or $5^\circ$ ($Z$) of geodesic error, and $SO(3)$ targets are resampled once reached within $0.2$\,rad.
-
+Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,5\}$ and $M_h$ actuators in a canonical $S{=}25$-slot space with binary mask $m_h\in\{0,1\}^S$ ($\|m_h\|_1=M_h$). Hands hold a fixed, slightly tilted wrist with cupped fingers, forming a palm-up \emph{cradle} that supports the object at rest. At reset we sample a command $c\in\mathcal{C}=\{-X,-Y,+Z,SO(3)\}$ with probabilities $(0.2,0.2,0.3,0.3)$. Axis commands $a\in\{-X,-Y,+Z\}$ advance along an orbit anchored to initial pose $R_0\in SO(3)$ so errors never accumulate across $22.5^\circ$ steps, gated by $SO(3)$ geodesic error:
+\begin{align}
+ R_k^\star &= \rot(a,\,k\pi/8)\,R_0,\qquad k=1,2,\ldots, \label{eq:goal}\\
+ d_{\mathrm{geo}}(R_t,R^\star) &= \arccos\!\Big(\tfrac{1}{2}\big(\operatorname{tr}(R_t^\top R^\star)-1\big)\Big) \le \varepsilon_c, \label{eq:geo}
+\end{align}
+with $\varepsilon_c=11^\circ$ ($X/Y$), $5^\circ$ ($Z$), and $0.2$\,rad for $SO(3)$, where targets resample on arrival.
 
 \subsection{Object-Centric Observation}\label{sec:obs}
-Every quantity is expressed in the current hand's palm frame, so a command means the same object motion on every hand. The 756-D observation stacks three parts: a 393-D state (padded joint and actuator signals, fingertip poses and contacts, object pose in 6D rotation form~\citep{rot6d}, the command, a 49-D object one-hot that we zero at test time, and hand identity with an 8-D physical descriptor), 64 surface points (192-D) from which the encoder computes ten features per point, and three past 57-D frames of cradle-relative joint angles, actions, and object pose. A masked running normalizer updates its statistics only over active joints, motors, and fingertips, so zero-padded slots of missing fingers stay at zero.
-
-\para{Surface motion and contact.} Let $x_j$ be a surface point, $c$ the object center, and $\hat{\omega}$ the unit axis of the shortest rotation toward the next target. Then $\hat{\omega}\times(x_j-c)$ is the velocity that point should have. A PointNet~\citep{pointnet} encodes, for every point, its palm- and object-frame coordinates, this desired velocity, and how close the nearest fingertip is, $h_j=\clip(1-\min_i\|x_j-p_i^{\mathrm{tip}}\|/0.05,0,1)$, followed by max and mean pooling. In short, the policy sees where the object should go and which fingers can push it there. A temporal encoder reads the four-frame history and its differences, which tells a finger that is making contact apart from one that is letting go, without recurrence.
+Every quantity lives in the current hand's palm frame so a command induces identical object motion across hands. Let $(p_t^{\mathrm{obj}},R_t)\in\mathbb{R}^3\times SO(3)$ be the object pose and $\hat{\omega}_t=\omega_t/\|\omega_t\|_2$ the unit axis toward $R^\star$, where $\omega_t=\log^\vee(R^\star R_t^\top)\in\mathbb{R}^3$ is the Lie-algebra rotation error. For each of $N{=}64$ surface points $x_j$ and active fingertips $\{p_i^{\mathrm{tip}}\}_{i\in\mathcal{F}_h}$, let $\tilde{x}_j=R_t^\top(x_j-p_t^{\mathrm{obj}})$ and proximity $\eta_j=\clip(1-\min_{i\in\mathcal{F}_h}\|x_j-p_i^{\mathrm{tip}}\|_2/r_0,0,1)$ ($r_0=0.05$\,m). A PointNet~\citep{pointnet} $\psi_{\mathrm{pt}}$ pools these 10-D point features:
+\begin{align}
+ f_j &= \big[x_j,\,\tilde{x}_j,\,\hat{\omega}_t\times(x_j-p_t^{\mathrm{obj}}),\,\eta_j\big], \label{eq:ptfeat}\\
+ \phi_{\mathrm{obj}} &= \Big[\max_{j=1,\dots,N}\psi_{\mathrm{pt}}(f_j),\,\tfrac{1}{N}\sum_{j=1}^{N}\psi_{\mathrm{pt}}(f_j)\Big]. \label{eq:pointnet}
+\end{align}
+With $\phi_{\mathrm{obj}}$, the 756-D observation combines a 393-D state (padded joint/actuator signals, fingertip poses/contacts, 6D pose~\citep{rot6d}, command $g_t$, a 49-D object one-hot zeroed at test time, and an 8-D physical descriptor) and a four-frame history with finite differences $H_t=[h_{t:t-3}\,\|\,\Delta h_{t:t-2}]$ (57-D/frame of cradle-relative joints, actions, and pose), separating approaching from releasing fingers without recurrence. A masked running normalizer updates moments only on active slots so absent fingers stay zero.
 
 \subsection{Shared Policy and Action Decoder}\label{sec:act}
-The actor attends over five 128-D finger tokens (Thumb, Index, Middle, Ring, and Little when present) together with one global context token that aggregates object geometry, command, and gait history (Fig.~\ref{fig:pipeline}). Each finger token fuses its five padded joint slots, actuator spans, tendon flags, fingertip kinematics, the local push direction $\hat{\omega}\times(p_i^{\mathrm{tip}}-c)$, and topology flags. One of these, the \emph{ulnar-wall} flag, marks the outermost finger (ring on four-finger hands, little on five-finger hands), which plays the same ``keep the object in'' role on every hand. A 64-D embodiment vector $e_h$ (identity plus palm width, active ratios, tendon flag, stiffness, effort limit, and cradle tilt) modulates the finger tokens via identity-initialized FiLM~\citep{film}, and two self-attention blocks mix the global token with active fingers while masking absent ones. The padded 25-slot output is decoded around each hand's calibrated cradle target $u^{\mathrm{cradle}}_{h,s}$:
+The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ (Thumb--Little) and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ (identity, palm width, active ratios, tendon flag, stiffness, effort limit, tilt) modulates active fingers via identity-initialized FiLM~\citep{film}, and two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
+\begin{align}
+ \tilde{z}_i &= \big(\mathbf{1}+\gamma(e_h)\big)\odot z_i + \beta(e_h),\qquad i\in\mathcal{F}_h, \label{eq:film}\\
+ \mathrm{Attn}_h &= \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+\mathcal{M}_h\Big)V, \label{eq:attn}
+\end{align}
+with $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$, $-\infty$ otherwise, and zero-initialized $\gamma,\beta$. Each slot $s$ maps to a functional motor role $r(h,s)\in\{1,\dots,42\}$ (30 shared across hands for flexion, spread, finger roll, coupled tendons, and palm arch, plus 12 thumb-specific roles) decoded around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
 \begin{equation}
- \mu_{h,s}\!=\!b\tanh\!\big(\atanh(u_{h,s}^{\mathrm{cradle}}/b)\!+\!g_{h,s}(\Delta^{\mathrm{role}}_{r(h,s)}\!+\!\Delta^{\mathrm{digit}}_{h,s})\big)\,m_{h,s},
- \label{eq:decoder}
+\begin{aligned}
+ \mu_{h,s} &= b\tanh\!\big(\atanh(u_{h,s}^{\mathrm{cradle}}/b)+g_{h,s}\delta_{h,s}\big)m_{h,s}, \\
+ \delta_{h,s} &= \Delta^{\mathrm{role}}_{r(h,s)}+\Delta^{\mathrm{digit}}_{h,s},
+\end{aligned}
+\label{eq:decoder}
 \end{equation}
-with bound $b=1.15$, motor mask $m_{h,s}$, and span gain $g_{h,s}=\clip(1.75/\bar{\sigma}_{h,s},0.55,1)$, where $\bar{\sigma}_{h,s}$ is the slot's joint span in radians. Two properties matter. A zero output holds the hand exactly in its cradle, so exploration starts from a stable grasp rather than a random pose, and the smooth $\tanh$ bound replaces hard clipping, so commands near joint limits still get a gradient. $\Delta^{\mathrm{role}}$ indexes 42 functional roles. Thirty are shared across hands, so that, for example, ``flex the index MCP'' is one parameter on every hand. They cover MCP/PIP/DIP flexion, spread, \textit{Allegro}'s finger roll, \textit{Shadow}'s coupled tendons, and the \textit{Sharpa}/\textit{Shadow} palm arch. The other 12 are thumb-specific roles that have no counterpart on other hands. $\Delta^{\mathrm{digit}}$ adds per-finger residuals from the attended tokens.
+with bound $b=1.15$, span gain $g_{h,s}=\clip(1.75/\bar{\sigma}_{h,s},0.55,1)$ from joint span $\bar{\sigma}_{h,s}$ (rad), and attended per-finger residual $\Delta^{\mathrm{digit}}_{h,s}$. Zero residual ($\delta_{h,s}=0$) holds the cradle for stable exploration, while $\tanh$ keeps gradients smooth near joint limits.
 
 \subsection{Reward Design and Multi-Head Critic}\label{sec:value}
-A standard uprightness penalty fights against the valid $180^\circ$ flips that roll and pitch require. Instead, we attach $a_0=R_0^\top a$ to the object at reset and penalize only wobble away from the commanded orbit,
+Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and pitch. We instead attach $a_0=R_0^\top a$ at reset and penalize only off-axis wobble,
 \begin{equation}
- C_{\mathrm{tilt}}(R)=\lambda\big(1-a^\top R\, a_0\big),
+ C_{\mathrm{tilt}}(R_t)=\lambda_c\big(1-a^\top R_t\,a_0\big),
  \label{eq:tilt}
 \end{equation}
-which is zero for every rotation about the commanded axis, $R=\rot(a,\theta)R_0$ ($\lambda=1.8$ for $X/Y$, $2.6$ for $Z$, $0$ for $SO(3)$). The reward adds geodesic progress, spin about the target axis, a waypoint bonus, a cradle-pose regularizer, contact proximity, smoothness, and a drop penalty. Entropy and KL terms are scaled by $\bar{M}/M_h$, where $M_h$ is the number of active actuators of hand $h$, so hands with more actuators do not dominate. \textbf{Critic.} With one shared value function, high-return pairs such as roll on \textit{Sharpa} set the advantage scale and starve hard pairs such as yaw on \textit{Shadow}. Our training-only critic~\citep{asymac} therefore shares the encoder design but has 24 nonlinear heads, one per (hand, command), and PPO~\citep{ppo} normalizes advantages within each group using statistics gathered across GPUs. We train on four H100 GPUs with $17{,}280$ parallel worlds for $12{,}000$ updates ($3.32$\,B transitions, 33\,h).
+which vanishes for every rotation $R_t=\rot(a,\theta)R_0$ ($\lambda_c=1.8$ for $X/Y$, $2.6$ for $Z$, $0$ for $SO(3)$). The reward adds geodesic progress, spin about $a$, waypoint bonuses, cradle regularization, contact proximity, smoothness, and drop penalties.
+
+\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses 24 nonlinear heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes GAE advantages per group using cross-GPU moments $(\mu_{h,c},\sigma_{h,c})$. Log-likelihood masks absent slots, while entropy and KL scale by $\bar{M}/M_h$ so high-DoF hands do not dominate:
+\begin{align}
+ \hat{A}_t^{(h,c)} &= \frac{A_t^{(h,c)}-\mu_{h,c}}{\sigma_{h,c}+\varepsilon},\quad
+ \log\pi_\theta = \sum_{s=1}^{S} m_{h,s}\log\pi_{\theta,s}, \label{eq:adv}\\
+ \mathrm{H}_h &= \tfrac{\bar{M}}{M_h}\!\sum_{s=1}^{S} m_{h,s}\mathrm{H}_s,\quad
+ D_{\mathrm{KL}}^{(h)} = \tfrac{\bar{M}}{M_h}\!\sum_{s=1}^{S} m_{h,s}D_{\mathrm{KL}}^{(s)}. \label{eq:entkl}
+\end{align}
+We train on four H100 GPUs ($17{,}280$ worlds, $12{,}000$ updates, $3.32$\,B transitions, 33\,h).
 
 \subsection{Distillation for Real-World Deployment}\label{sec:distill}
-To deploy with an RGB-based 6-DoF pose estimator such as ViserDex~\citep{viserdex}, we follow teacher--student training~\citep{leeteacher} and distill the teacher with online DAgger~\citep{dagger} ($600$ updates, $57$\,M steps) into one six-hand student that sees no simulator-only signals (velocities, contacts, surface distances, object ID, or pose history). A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception and is trained with an auxiliary contact head. The mesh points follow a simulated pose stream with realistic errors: $33$--$100$\,ms latency, drift, $3$--$7$-step occlusion holds, $\pm7$\,mm/$\pm3^\circ$ calibration bias, and coupled \textit{Shadow} distal joints. In axis modes the student receives no goal pose, and the teacher is queried with a Markovian $+22.5^\circ$ lookahead target. It reuses the teacher's attention, FiLM, and cradle decoder.
+For RGB deployment with ViserDex~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} ($600$ updates, $57$\,M steps) into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and cradle decoder:
+\begin{equation}
+\begin{aligned}
+ \mathcal{L}_{\mathrm{stu}} = \mathbb{E}_{\pi_\phi}\!\Big[&
+ \tfrac{1}{M_h}\big\|m_h\!\odot\!\big(\mu_\phi(\tilde{o}_t)-\mu_\theta(o_t,\tilde{R}_t^\star)\big)\big\|_2^2 \\
+ &+\lambda_{\mathrm{ct}}\mathcal{L}_{\mathrm{ct}}(\hat{\kappa}_t,\kappa_t)\Big].
+\end{aligned}
+\label{eq:distill}
+\end{equation}
+In axis modes the student takes no goal pose and queries the teacher with Markovian $+22.5^\circ$ lookahead $\tilde{R}_t^\star=\rot(a,\pi/8)R_t$. Mesh points follow a noisy pose stream ($33$--$100$\,ms latency, drift, $3$--$7$-step occlusions, $\pm7$\,mm/$\pm3^\circ$ bias, and coupled \textit{Shadow} distal joints).
 
 \begin{table*}[t]
 \centering
@@ -150,17 +178,15 @@ Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 &
 We design the experiments to answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does pooling hands hurt or help versus single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which components matter? \textbf{Q6:} Can it be distilled for deployment?
 
 \subsection{Experimental Setup}\label{sec:setup}
-\para{Hands, objects, and simulation.} We evaluate on right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with its wrist tilted down by $22^\circ$--$24^\circ$. We train on 30 objects with rounded, faceted, and asymmetric shapes from public datasets~\citep{ycb,omni,linemod,wmcraft} (\emph{Seen-30}), and test zero-shot transfer on 38 unseen YCB objects (\emph{Unseen-38}). All runs simulate in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes.
+\para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft} (\emph{Seen-30}) and test zero-shot transfer on 38 unseen YCB objects (\emph{Unseen-38}), simulating in Isaac Lab~\citep{orbit} with Newton ($120$\,Hz physics, $30$\,Hz control, $10$\,s episodes).
 
-\para{Protocol and metrics.} Every checkpoint runs deterministically from 50 random starts per (hand, object, command) cell, with object identity zeroed and drops counted as failures ($232{,}800$ episodes for the final policy). For axis commands we report $90^\circ$ and full $360^\circ$ turn rates (\textbf{FT}) within $10$\,s, and mean orbit waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance), which separates clean axis rotation from tumbling. For $SO(3)$ we report the $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s reset-free sequence: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ $1$\,s face hold ($15^\circ$). \textbf{Drop} averages across commands.
-
-
+\para{Protocol and metrics.} Each checkpoint runs deterministically from 50 random starts per (hand, object, command) cell with object identity zeroed and drops counted as failures ($232{,}800$ episodes for \ours{}). For axis commands we report $90^\circ$ and full $360^\circ$ turn rates (\textbf{FT}) within $10$\,s and mean waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance), separating clean rotation from tumbling. For $SO(3)$ we report $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s reset-free sequence: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ $1$\,s hold ($15^\circ$). \textbf{Drop} averages over commands.
 
 \subsection{Multi-Hand Mastery}\label{sec:mastery}
-One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) turns objects through full revolutions on all six hands: $91.4\%$ for roll, $85.3\%$ for pitch, and $76.9\%$ for yaw, with a $3.7\%$ drop rate. Yaw, which needs the longest finger-gaiting cycle, is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls its finger bases instead of spreading them. In $SO(3)$ mode it reaches a goal in $93.2\%$ of episodes, but $1$\,s holds are rarer ($39.1\%$) since goals resample on arrival. Seen performance saturates after about $1$\,B transitions while unseen roll and pitch keep improving (Fig.~\ref{fig:results}a).
+One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) completes full revolutions on all six hands: $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw, with $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. In $SO(3)$ mode it reaches a goal in $93.2\%$ of episodes, with rarer $1$\,s holds ($39.1\%$) because goals resample on arrival. Seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing (Fig.~\ref{fig:results}a).
 
 \subsection{Zero-Shot Generalization}\label{sec:gen}
-The policy (Table~\ref{tab:gen}) does not need to know which object it holds: masking the object one-hot changes full-turn rates by at most $0.4$ points, so the surface points and gait history carry the shape information it needs. On 38 YCB objects never seen in training, it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. The policy also rotates objects about diagonal axes it never trained on: success stays at $74$--$87\%$ within $55^\circ$ of a trained axis and drops to $41.8\%$ for $X{+}Y$, which is $90^\circ$ from the nearest one. It also switches commands mid-motion, completing the three-stage chain in $83.4\%$ of seen and $40.7\%$ of unseen-object episodes.
+The policy (Table~\ref{tab:gen}) needs no object identity: masking the one-hot shifts full turns by at most $0.4$ points, showing surface points and gait history suffice. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. On untrained diagonal axes, success stays at $74$--$87\%$ within $55^\circ$ of a trained axis and drops to $41.8\%$ for $X{+}Y$ ($90^\circ$ away). It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
 
 \begin{table}[t]
 \centering
@@ -190,18 +216,18 @@ Angle to nearest trained axis & $45^\circ$ & $45^\circ$ & $55^\circ$ & $45^\circ
 Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
 \bottomrule
 \end{tabular}
-\vspace{-4pt}
+\vspace{0pt}
 \end{table}
 
 \begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{figures/results-outlined.pdf}
-\vspace{-15pt}
+\centering\includegraphics[width=0.95\textwidth]{figures/results-outlined.pdf}
+\vspace{-2pt}
 \caption{\textbf{Scaling and specialist comparison.} (a) Six-hand mean full-turn success of \ours{} across all three axes ($-X$, $-Y$, $+Z$) on Seen-30 (solid) and Unseen-38 (dashed). (b) Single-hand specialist $\rightarrow$ \ours{} per hand: five of six hands improve on Seen-30, four improve on Unseen-38, and the six-hand mean shifts from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 drop rate per hand ($18.2\%$ vs.\ $13.3\%$ mean).}\label{fig:results}
-\vspace{-4pt}
+\vspace{1pt}
 \end{figure*}
 
 \subsection{Pooling Hands vs.\ Single-Hand Specialists}\label{sec:spec}
-This comparison (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c) is the central test of our approach. Six specialists share our architecture, rewards, objects, and commands, but each is trained to convergence on one hand. On training shapes, \ours{} slightly outperforms the specialists with nearly $6\times$ fewer parameters ($0.96$\,M vs.\ $5.7$\,M): $84.5$ vs.\ $83.2\%$ 3-axis full turns, higher on five of six hands, with fewer drops ($3.7$ vs.\ $4.8\%$). Seen chaining and $SO(3)$ speed are on par. The difference shows up on unseen shapes, where \ours{} is better on every metric: $+4.9$ points in 3-axis full turns, $+7.1$ in yaw ($35.2$ vs.\ $28.1\%$), and $4.9$ points fewer drops ($13.3$ vs.\ $18.2\%$). Hands that overfit most when trained alone gain most: unseen full turns rise from $37.6$ to $53.3\%$ on \textit{LEAP} and from $42.4$ to $51.8\%$ on \textit{Wuji}. Pooling acts as a regularizer: a policy that must handle six contact geometries cannot memorize any one of them.
+This comparison (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c) tests whether pooling hands helps. Six specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand. On Seen-30, \ours{} slightly beats them with nearly $6\times$ fewer parameters ($0.96$\,M vs.\ $5.7$\,M): $84.5$ vs.\ $83.2\%$ 3-axis full turns (higher on five of six hands) and fewer drops ($3.7$ vs.\ $4.8\%$), with matching chaining and $SO(3)$ speed. On Unseen-38, \ours{} wins on every metric: $+4.9$ points in 3-axis full turns, $+7.1$ in yaw ($35.2$ vs.\ $28.1\%$), and $4.9$ points fewer drops ($13.3$ vs.\ $18.2\%$). Hands that overfit most alone gain most (\textit{LEAP}: $37.6\!\rightarrow\!53.3\%$, \textit{Wuji}: $42.4\!\rightarrow\!51.8\%$), since one policy across six contact geometries cannot memorize any single one.
 
 \begin{table}[t]
 \centering
@@ -233,7 +259,7 @@ Gain ($\Delta$) & $+5.4$ & $+2.0$ & $+7.1$ & $+4.9$ & $+5.3$ & $+2.0$ & $-4.9$ \
 \end{table}
 
 \subsection{Pooling Commands vs.\ Single-Command Specialists}\label{sec:cmd}
-We train four six-hand specialists (Table~\ref{tab:task}), each on one command only. Each axis specialist does well on its own axis but fails completely on the others ($\le1.3\%$ full turns, $\le15.2\%$ chain) and drops objects far more often ($8.2$--$30.5\%$ vs.\ $3.7\%$). The $SO(3)$-only specialist shows why WP matters: it tumbles objects, piling up net rotation (high FT) but rarely staying on the orbit ($14.9$ roll and $0.1$ yaw waypoints vs.\ $79.5$ and $39.8$ for \ours{}). Joint training beats each axis specialist on its own axis for roll and pitch, reaches more yaw waypoints ($39.8$ vs.\ $36.2$), and chains and keeps objects better than any specialist.
+We train four six-hand specialists (Table~\ref{tab:task}), each on one command. Axis specialists succeed only on their own axis ($\le1.3\%$ full turns elsewhere, $\le15.2\%$ chain) and drop far more ($8.2$--$30.5\%$ vs.\ $3.7\%$). The $SO(3)$-only specialist tumbles objects, giving high FT but poor orbit tracking ($14.9$ roll and $0.1$ yaw WP vs.\ $79.5$ and $39.8$ for \ours{}). Joint training beats roll and pitch specialists on their own axes, hits more yaw waypoints ($39.8$ vs.\ $36.2$), and achieves the best chaining and retention.
 
 \begin{table}[t]
 \centering
@@ -254,7 +280,7 @@ $SO(3)$ only & 88.2\,/\,\dn{14.9} & 89.4\,/\,\dn{24.7} & 94.8\,/\,\dn{0.1} & \be
 \ours{} (ours) & \best{91.4\,/\,79.5} & \best{85.3\,/\,83.9} & 76.9\,/\,\best{39.8} & 10.41 & \best{83.4} & \best{\phantom{0}3.7} \\
 \bottomrule
 \end{tabular}
-\vspace{-4pt}
+\vspace{0pt}
 \end{table}
 
 \begin{table}[t]
@@ -286,7 +312,7 @@ Mechanism removed & Axis & $+Z$ & Goals & Chain & Shad.\,$+Z$ & $+Z$ & Chain \\
 \end{table}
 
 \subsection{Which Components Matter?}\label{sec:abl}
-We remove one mechanism at a time and train from scratch with the same single-GPU budget. Every removal hurts. The separate value heads matter most: with one shared critic, seen yaw falls from $73.7\%$ to $29.4\%$ ($4.1\%$ unseen) and \textit{Shadow} yaw collapses to zero, because high-return roll episodes set the advantage scale. Replacing the 42 roles with a flat 25-slot output costs $20.0$ points of yaw and $11.1$ points of unseen chaining. Removing the cradle $\tanh$ decoder hurts every metric, and the cradle-pose regularizer mainly helps long chains. The gait history and the surface PointNet barely affect roll, but both matter for yaw on unseen shapes ($-8.5$ and $-5.6$ points) and on \textit{Shadow} ($-10.0$ and $-16.6$), where contact timing and geometry must be sensed online.
+Removing any single mechanism under a matched single-GPU budget hurts (Table~\ref{tab:abl}). The separate value heads matter most: a shared critic cuts seen yaw from $73.7$ to $29.4\%$ ($4.1\%$ unseen) and collapses \textit{Shadow} yaw to zero. Replacing the 42 roles with a flat 25-slot head loses $20.0$ points of yaw and $11.1$ of unseen chaining, while dropping the cradle $\tanh$ decoder hurts every metric and cradle regularization helps long chains. Gait history and surface PointNet barely affect roll but are crucial for unseen yaw ($-8.5$, $-5.6$) and \textit{Shadow} ($-10.0$, $-16.6$), where contact timing and geometry must be sensed online.
 
 \begin{table}[t]
 \centering
@@ -329,7 +355,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & 3-Ax & Chain \\
 \end{table}
 
 \subsection{Distillation for Deployment}\label{sec:student}
-With all privileged inputs removed and clean pose (Table~\ref{tab:student}), the single six-hand student keeps $97\%$ of the teacher's seen full turns ($81.9$ vs.\ $84.5\%$). Its yaw even beats the teacher's ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen), likely because the Markovian $+22.5^\circ$ lookahead never stalls on a missed waypoint. Under ViserDex-level latency, drift, occlusion, and bias, the student still reaches $77.8\%$ seen full turns ($92\%$ of the teacher), and matches the $42.8\%$ unseen rate of the six privileged specialists. \para{Real robots.} We deploy the same six-hand student zero-shot on physical LEAP and Revo3 hands, with object pose from ViserDex~\citep{viserdex}, and run 30 trials per command with a rubber duck (Table~\ref{tab:real}). It beats single-hand specialists distilled the same way on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ on LEAP and from $64.4$ to $80.0\%$ on Revo3, and chains from $15$ to $20$ and $16$ to $22$ of 30.
+Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under ViserDex noise, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with ViserDex~\citep{viserdex} over 30 duck trials per command (Table~\ref{tab:real}), the student beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30.
 
 \section{Limitations and Conclusion}
 \para{Limitations.} All hands use a fixed, tilted wrist, and we train one rotation direction per axis. Real-robot tests so far cover two hands and one object, and we next test whether the unseen-object advantage seen in simulation carries over to unseen real objects. Specialists and ablations use one seed each, and the gain over specialists is clear only on unseen objects. \para{Conclusion.} Aligning observations, actions, and values at the object lets one compact policy manipulate objects in-hand across six hands.

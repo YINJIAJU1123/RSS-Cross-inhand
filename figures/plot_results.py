@@ -39,7 +39,7 @@ plt.rcParams.update({
 })
 NAMES = {"revo3": "Revo3", "leap": "LEAP", "allegro": "Allegro", "wuji": "Wuji", "shadow": "Shadow", "sharpa": "Sharpa"}
 
-fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.26, 1.0, 1.0], "wspace": 0.36})
+fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.26, 1.0, 1.0], "wspace": 0.40})
 
 # ---------------- (a) scaling across -X, -Y, +Z ----------------
 ax = axes[0]
@@ -104,7 +104,7 @@ ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
 ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
-ax.set_title(r"(b) Single-hand specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
+ax.set_title(r"(b) Specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
 ax.set_xlim(73.5, 93.2)
 ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
