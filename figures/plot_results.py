@@ -3,7 +3,7 @@
 
 (a) OmniWhirl scaling across all three rotation axes (-X, -Y, +Z) on seen and unseen shapes,
 (b) Single-hand specialist -> OmniWhirl shift per hand on Seen-30 vs. Unseen-38,
-(c) Unseen-38 drop rate per hand (Single-hand specialists vs. OmniWhirl).
+(c) Unseen-38 success by task (Single-hand specialists vs. OmniWhirl).
 """
 import json
 from pathlib import Path
@@ -112,25 +112,36 @@ ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, me
                    Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
           loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
 
-# ---------------- (c) unseen drop rates ----------------
+# ---------------- (c) Unseen-38 gains by task ----------------
 ax = axes[2]
-allh = R["hands"]
+ms, mg = R["macro"]["spec_10k"], R["macro"]["found_12k"]
+metrics = [
+    (r"$-X$" "\nFT", ms["u38_axis_x_360"], mg["u38_axis_x_360"]),
+    (r"$-Y$" "\nFT", ms["u38_axis_y_360"], mg["u38_axis_y_360"]),
+    (r"$+Z$" "\nFT", ms["u38_world_z_360"], mg["u38_world_z_360"]),
+    (r"$90^\circ$" "\nturn",
+     (ms["u38_axis_x_90"] + ms["u38_axis_y_90"] + ms["u38_world_z_90"]) / 3,
+     (mg["u38_axis_x_90"] + mg["u38_axis_y_90"] + mg["u38_world_z_90"]) / 3),
+    ("Chain",
+     (ms["u38_ch_negx"] + ms["u38_ch_negy"]) / 2,
+     (mg["u38_ch_negx"] + mg["u38_ch_negy"]) / 2),
+]
 w = 0.36
-xs = list(range(len(allh) + 1))
-spec = [ph["spec_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["spec_10k"]["u38_drop"]]
-gen = [ph["found_12k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_12k"]["u38_drop"]]
+xs = list(range(len(metrics)))
+spec = [m[1] for m in metrics]
+gen = [m[2] for m in metrics]
 ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.85, label="Single-hand specialists", hatch="////")
 ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="OmniWhirl (ours)")
-ax.text(xs[-1] - w / 2 - 0.06, spec[-1] + 0.45, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
-ax.text(xs[-1] + w / 2 + 0.10, gen[-1] + 0.45, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
+for x, s_val, g_val in zip(xs, spec, gen):
+    diff = round(g_val, 1) - round(s_val, 1)
+    ax.text(x + w / 2, g_val + 1.4, f"+{diff:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
 ax.set_xticks(xs)
-ax.set_xticklabels([NAMES[h] for h in allh] + ["Mean"], rotation=30, ha="right")
-ax.get_xticklabels()[-1].set_fontweight("bold")
-ax.set_ylabel("Unseen-38 drop rate (%)")
-ax.set_ylim(0, 35)
-ax.set_title("(c) Fewer unseen drops (18.2% vs. 13.3%)", loc="left", pad=3)
+ax.set_xticklabels([m[0] for m in metrics], fontsize=6.4)
+ax.set_ylabel("Unseen-38 success (%)")
+ax.set_ylim(0, 86)
+ax.set_title("(c) Unseen-38 gains over specialists", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
-ax.legend(loc="upper right", frameon=False, borderaxespad=0.1, handlelength=1.15, ncol=1, fontsize=5.8)
+ax.legend(loc="upper left", frameon=False, borderaxespad=0.1, handlelength=1.15, ncol=1, fontsize=5.7)
 
 fig.savefig(OUT / "results.pdf", bbox_inches="tight", pad_inches=0.02)
 fig.savefig(OUT / "results.png", dpi=300, bbox_inches="tight", pad_inches=0.02)
