@@ -40,7 +40,7 @@
 \begin{figure*}[t]
 \centering\includegraphics[width=0.90\textwidth,trim=56 0 56 0,clip]{figures/fig1-pipeline-outlined.pdf}
 \vspace{1pt}
-\caption{\textbf{\ours{} overview.} Left: each hand provides its state, the object point cloud, a palm-frame command $g_t$, and a short history $H_t$. Middle: one shared actor conditions finger tokens on the hand (FiLM), mixes active fingers with masked attention, and decodes 42 functional motor roles plus per-finger residuals around each hand's cradle pose. A training-only critic keeps one value head per (hand, command). Right: the output becomes each hand's native motor targets, with absent slots masked.}\label{fig:pipeline}
+\caption{\textbf{\ours{} overview.} Left: each hand provides its state, the object point cloud, a palm-frame command $g_t$, and a short history $H_t$. Middle: one shared actor conditions finger tokens on the hand (FiLM), mixes active fingers with masked attention, and maps functional motor roles plus per-finger residuals through a differentiable decoder around each hand's cradle pose. A training-only critic keeps multi-value heads, one per (hand, command). Right: the output becomes each hand's native motor targets, with absent slots masked.}\label{fig:pipeline}
 \vspace{-5pt}
 \end{figure*}
 
@@ -61,7 +61,7 @@ We introduce \ours{}, a single foundation policy that rolls, pitches, yaws, and 
 Our contributions are:
 \begin{enumerate}
 \item \textbf{A single cross-hand foundation policy} across structurally different hands with an RGB student, showing positive transfer that reduces single-hand overfitting.
-\item \textbf{Object-centric interfaces for cross-hand learning}: a palm-frame object observation, a functional-role cradle decoder, and hand--command value heads, each shown to be necessary by ablations.
+\item \textbf{Object-centric interfaces for cross-hand learning}: a palm-frame object observation, a functional-role differentiable decoder, and multi-value heads, each shown to be necessary by ablations.
 \item \textbf{Multi-skill manipulation in one policy}: roll, pitch, yaw, and $SO(3)$ reorientation are learned jointly and chained without resets, outperforming single-command specialists that fail outside their own skill, and carry over to physical LEAP and Revo3 hands.
 \end{enumerate}
 
@@ -97,7 +97,7 @@ The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ (Thumb--Little
  \mathrm{Attn}_h(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+\mathcal{M}_h\Big)V,
  \label{eq:attn}
 \end{equation}
-where $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$ and $-\infty$ otherwise. Each slot $s$ maps to a functional motor role $r(h,s)\in\{1,\dots,42\}$ (30 shared across hands for flexion, spread, finger roll, coupled tendons, and palm arch, plus 12 thumb-specific roles) decoded around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
+where $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$ and $-\infty$ otherwise. Each slot $s$ maps to a functional motor role $r(h,s)\in\{1,\dots,42\}$ (30 shared across hands for flexion, spread, finger roll, coupled tendons, and palm arch, plus 12 thumb-specific roles) via a differentiable $\tanh$ decoder around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
 \begin{equation}
 \begin{aligned}
  \mu_{h,s} &= b\tanh\!\big(\atanh(u_{h,s}^{\mathrm{cradle}}/b)+g_{h,s}\delta_{h,s}\big)m_{h,s}, \\
@@ -115,7 +115,7 @@ Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and 
 \end{equation}
 which vanishes for every rotation $R_t=\rot(a,\theta)R_0$ ($\lambda_c=1.8$ for $X/Y$, $2.6$ for $Z$, $0$ for $SO(3)$). The reward adds geodesic progress, spin about $a$, waypoint bonuses, cradle regularization, contact proximity, smoothness, and drop penalties.
 
-\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses 24 nonlinear heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes GAE advantages per group using per-group moments $(\mu_{h,c},\sigma_{h,c})$ while masking absent actuators in the policy log-likelihood:
+\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses nonlinear multi-value heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes GAE advantages per group using per-group moments $(\mu_{h,c},\sigma_{h,c})$ while masking absent actuators in the policy log-likelihood:
 \begin{equation}
  \hat{A}_t^{(h,c)} = \frac{A_t^{(h,c)}-\mu_{h,c}}{\sigma_{h,c}+\varepsilon},\qquad
  \log\pi_\theta = \sum_{s=1}^{S} m_{h,s}\log\pi_{\theta,s}.
@@ -124,7 +124,7 @@ which vanishes for every rotation $R_t=\rot(a,\theta)R_0$ ($\lambda_c=1.8$ for $
 Entropy and KL terms are scaled by $\bar{M}/M_h$ so high-DoF hands do not dominate updates.
 
 \subsection{Distillation for Real-World Deployment}\label{sec:distill}
-For RGB deployment with ViserDex~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and cradle decoder:
+For RGB deployment with ViserDex~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and differentiable decoder:
 \begin{equation}
 \begin{aligned}
  \mathcal{L}_{\mathrm{stu}} = \mathbb{E}_{\pi_\phi}\!\Big[&
@@ -291,9 +291,9 @@ Mechanism removed & Axis & $+Z$ & Goals & Chain & Shad.\,$+Z$ & $+Z$ & Chain \\
 \ours{} (full control) & \best{80.5} & \best{73.7} & \best{6.98} & \best{75.4} & \best{59.4} & \best{30.0} & \best{28.9} \\
 \midrule
 \multicolumn{8}{l}{\textit{Cross-hand value \& action interfaces}} \\
-\quad w/o hand$\times$cmd critic & 61.0 & 29.4 & 3.11 & 32.3 & \phantom{0}0.0 & \phantom{0}4.1 & \phantom{0}5.0 \\
-\quad w/o 42 functional roles & 75.1 & 53.7 & 5.31 & 61.7 & 14.9 & 13.1 & 17.8 \\
-\quad w/o cradle $\tanh$ decoder & 74.9 & 62.7 & 5.51 & 58.9 & \phantom{0}6.8 & 19.3 & 14.7 \\
+\quad w/o multi-value heads & 61.0 & 29.4 & 3.11 & 32.3 & \phantom{0}0.0 & \phantom{0}4.1 & \phantom{0}5.0 \\
+\quad w/o functional roles & 75.1 & 53.7 & 5.31 & 61.7 & 14.9 & 13.1 & 17.8 \\
+\quad w/o differentiable decoder & 74.9 & 62.7 & 5.51 & 58.9 & \phantom{0}6.8 & 19.3 & 14.7 \\
 \quad w/o cradle-pose reg. & 78.8 & 71.0 & 6.13 & 69.1 & 53.1 & 26.5 & 22.1 \\
 \multicolumn{8}{l}{\textit{Object-centric geometry \& gait history}} \\
 \quad w/o 4-frame gait history & 81.8 & 68.0 & 7.10 & 74.8 & 49.4 & 21.5 & 26.2 \\
@@ -304,7 +304,7 @@ Mechanism removed & Axis & $+Z$ & Goals & Chain & Shad.\,$+Z$ & $+Z$ & Chain \\
 \end{table}
 
 \subsection{Ablation Study}\label{sec:abl}
-Removing any single mechanism under a matched single-GPU budget hurts (Table~\ref{tab:abl}). The separate value heads matter most: a shared critic cuts seen yaw from $73.7$ to $29.4\%$ ($4.1\%$ unseen) and collapses \textit{Shadow} yaw to zero. Replacing the 42 roles with a flat 25-slot head loses $20.0$ points of yaw and $11.1$ of unseen chaining, while dropping the cradle $\tanh$ decoder hurts every metric and cradle regularization helps long chains. Gait history and surface PointNet barely affect roll but are crucial for unseen yaw ($-8.5$, $-5.6$) and \textit{Shadow} ($-10.0$, $-16.6$), where contact timing and geometry must be sensed online.
+Removing any single mechanism under a matched single-GPU budget hurts (Table~\ref{tab:abl}). The multi-value heads matter most: a shared critic cuts seen yaw from $73.7$ to $29.4\%$ ($4.1\%$ unseen) and collapses \textit{Shadow} yaw to zero. Replacing the functional roles with a flat 25-slot head loses $20.0$ points of yaw and $11.1$ of unseen chaining, while dropping the differentiable decoder hurts every metric and cradle regularization helps long chains. Gait history and surface PointNet barely affect roll but are crucial for unseen yaw ($-8.5$, $-5.6$) and \textit{Shadow} ($-10.0$, $-16.6$), where contact timing and geometry must be sensed online.
 
 \begin{table}[t]
 \centering
