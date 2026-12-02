@@ -91,7 +91,7 @@ def unseen(r):
 
 
 hands = R["hands"]
-offsets = {"revo3": (0.5, -1.5), "leap": (-3.1, 0.6), "allegro": (-0.6, 1.3), "wuji": (0.55, 0.5), "shadow": (0.45, -1.8), "sharpa": (-3.2, 1.2)}
+offsets = {"revo3": (0.5, -1.5), "leap": (-3.1, 0.6), "allegro": (-0.6, 1.3), "wuji": (0.55, 0.5), "shadow": (0.35, -2.7), "sharpa": (-3.2, 1.2)}
 sx, sy, gx, gy = [], [], [], []
 for h in hands:
     s, g = ph["spec_10k"][h], ph["found_12k"][h]
@@ -107,12 +107,13 @@ ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|
 ax.plot(mx0, my0, "*", ms=6.4, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
 ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
 ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
-ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
-ax.set_ylabel(r"Unseen-38 full turn (%)")
+ax.set_xlabel("Seen-30 3-axis full turn (%)")
+ax.set_ylabel("Unseen-38 3-axis full turn (%)")
 ax.set_title(r"(b) Specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
 ax.set_xlim(73.5, 93.2)
 ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
+ax.text(0.97, 0.04, r"$\nearrow$ Better on both", transform=ax.transAxes, ha="right", va="bottom", fontsize=5.5, color=TEAL, style="italic")
 ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
                    Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
           loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
