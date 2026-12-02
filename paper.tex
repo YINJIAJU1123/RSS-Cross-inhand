@@ -15,7 +15,6 @@
 \newcommand{\todo}[1]{{\setlength{\fboxsep}{0.6pt}\colorbox{todoyellow}{#1}}}
 \newcommand{\todotext}[1]{\hl{#1}}
 \newcommand{\best}[1]{\textbf{#1}}
-\newcommand{\dn}[1]{{\color{red!65!black}#1}}
 \newcommand{\para}[1]{\noindent\textbf{#1}\hspace{0.45em}}
 % Set to the actual OpenReview submission number when one is assigned.
 \def\RSSPaperID{}
@@ -138,7 +137,7 @@ In axis modes the student takes no goal pose and queries the teacher with Markov
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Multi-hand mastery.} \ours{} evaluated with object identity masked, 50 starts per cell ($9{,}000$ seen and $11{,}400$ unseen episodes per command). Chain averages the $-X$ and $-Y$ variants. WP and Goals are counts per episode.}
+\caption{\textbf{Multi-hand mastery.} \ours{} evaluated across 50 random starts per hand, object, and command with object identity masked. Chain averages the $-X$ and $-Y$ variants, and WP and Goals are counts per episode.}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{3.05pt}
@@ -164,24 +163,23 @@ Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 &
 \end{table*}
 
 \section{Experiments}
-We design the experiments to answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does pooling hands hurt or help versus single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which components matter? \textbf{Q6:} Can it be distilled for deployment?
+We design the experiments to answer four questions. \textbf{Q1:} Can one policy master six hands and four commands and generalize zero-shot? \textbf{Q2:} Does joint training outperform single-hand and single-command specialists? \textbf{Q3:} Which interface components matter most? \textbf{Q4:} Can the policy be distilled and deployed zero-shot on physical hands?
 
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft} (\emph{Seen-30}) and test zero-shot transfer on 38 unseen YCB objects (\emph{Unseen-38}). All policies are trained in Isaac Lab~\citep{orbit} with Newton ($120$\,Hz physics, $30$\,Hz control, $10$\,s episodes) on a single NVIDIA H100 GPU.
 
-\para{Protocol and metrics.} Each checkpoint runs deterministically from 50 random starts per (hand, object, command) cell with object identity zeroed and drops counted as failures ($232{,}800$ episodes for \ours{}). For axis commands we report $90^\circ$ and full $360^\circ$ turn rates (\textbf{FT}) within $10$\,s and mean waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance), separating clean rotation from tumbling. For $SO(3)$ we report $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s reset-free sequence: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ $1$\,s hold ($15^\circ$). \textbf{Drop} averages over commands.
+\para{Protocol and metrics.} We evaluate every policy deterministically across 50 random initializations for each hand, object, and command, masking out object identity and counting drops as failures. For axis rotation we report $90^\circ$ and full $360^\circ$ turn rates (FT) within $10$\,s and mean waypoints reached (WP), separating clean rotation from tumbling. For $SO(3)$ reorientation we report the $10^\circ$ reach rate (Hit), goals per episode (Goals), and $1$\,s hold rate (Hold). We also measure reset-free command chaining (Chain: $+Z$ $90^\circ \rightarrow -X$ or $-Y$ $90^\circ \rightarrow 1$\,s hold within $15^\circ$) and the mean drop rate (Drop).
 
-\subsection{Multi-Hand Mastery}\label{sec:mastery}
+\subsection{Multi-Hand Mastery and Generalization}\label{sec:mastery}
 \begin{figure}[t]
 \centering\includegraphics[width=0.95\columnwidth]{figures/fig2-demo-outlined.pdf}
 \vspace{1pt}
 \caption{\textbf{Qualitative rollouts in simulation and on physical hands.} Top: deterministic rollouts of \ours{} across all six simulated hands on axis rotation (\textit{Allegro} roll, \textit{Shadow} pitch, \textit{LEAP} yaw) and $SO(3)$ reorientation (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}, goal shown at right). Bottom: zero-shot real-world deployment of the single distilled student on physical \textit{Revo3} and \textit{LEAP} hands for $+Z$ rotation and $SO(3)$ reorientation with a rubber duck, with the final pose at right.}\label{fig:qual}
 \vspace{-3pt}
 \end{figure}
-One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) completes full revolutions on all six hands: $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw, with $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. In $SO(3)$ mode it reaches a goal in $93.2\%$ of episodes, with rarer $1$\,s holds ($39.1\%$) because goals resample on arrival. Seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing (Fig.~\ref{fig:results}a).
+\para{Multi-hand mastery.} One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) completes full revolutions on all six hands: $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw, with $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. In $SO(3)$ mode it reaches a goal in $93.2\%$ of episodes, with rarer $1$\,s holds ($39.1\%$) because goals resample on arrival. Seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing (Fig.~\ref{fig:results}a).
 
-\subsection{Zero-Shot Generalization}\label{sec:gen}
-The policy (Table~\ref{tab:gen}) needs no object identity: masking the one-hot shifts full turns by at most $0.4$ points, showing surface points and gait history suffice. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. On untrained diagonal axes, success stays at $74$--$87\%$ within $55^\circ$ of a trained axis and drops to $41.8\%$ for $X{+}Y$ ($90^\circ$ away). It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
+\para{Zero-shot generalization.} The policy (Table~\ref{tab:gen}) needs no object identity: masking the one-hot shifts full turns by at most $0.4$ points, showing surface points and gait history suffice. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. On untrained diagonal axes, success stays at $74$--$87\%$ within $55^\circ$ of a trained axis and drops to $41.8\%$ for $X{+}Y$ ($90^\circ$ away). It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
 
 \begin{table}[t]
 \centering
@@ -221,8 +219,8 @@ Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
 \vspace{-2pt}
 \end{figure*}
 
-\subsection{Pooling Hands vs.\ Single-Hand Specialists}\label{sec:spec}
-This comparison (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c) tests whether pooling hands helps. Six specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand. On Seen-30, \ours{} slightly beats them with nearly $6\times$ fewer parameters ($0.96$\,M vs.\ $5.7$\,M): $84.5$ vs.\ $83.2\%$ 3-axis full turns (higher on five of six hands) and fewer drops ($3.7$ vs.\ $4.8\%$), with matching chaining and $SO(3)$ speed. On Unseen-38, \ours{} wins on every metric: $+4.9$ points in 3-axis full turns, $+7.1$ in yaw ($35.2$ vs.\ $28.1\%$), and $4.9$ points fewer drops ($13.3$ vs.\ $18.2\%$). Hands that overfit most alone gain most (\textit{LEAP}: $37.6\!\rightarrow\!53.3\%$, \textit{Wuji}: $42.4\!\rightarrow\!51.8\%$), since one policy across six contact geometries cannot memorize any single one.
+\subsection{Comparison with Specialists}\label{sec:spec}
+\para{Single-hand specialists.} Six single-hand specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c). On Seen-30, \ours{} slightly beats them with nearly $6\times$ fewer parameters ($0.96$\,M vs.\ $5.7$\,M): $84.5$ vs.\ $83.2\%$ 3-axis full turns (higher on five of six hands) and fewer drops ($3.7$ vs.\ $4.8\%$), with matching chaining and $SO(3)$ speed. On Unseen-38, \ours{} wins on every metric: $+4.9$ points in 3-axis full turns, $+7.1$ in yaw ($35.2$ vs.\ $28.1\%$), and $4.9$ points fewer drops ($13.3$ vs.\ $18.2\%$). Hands that overfit most alone gain most (\textit{LEAP}: $37.6\!\rightarrow\!53.3\%$, \textit{Wuji}: $42.4\!\rightarrow\!51.8\%$), since one policy across six contact geometries cannot memorize any single one.
 
 \begin{table}[t]
 \centering
@@ -253,12 +251,11 @@ Gain ($\Delta$) & $+5.4$ & $+2.0$ & $+7.1$ & $+4.9$ & $+5.3$ & $+2.0$ & $-4.9$ \
 \vspace{2pt}
 \end{table}
 
-\subsection{Pooling Commands vs.\ Single-Command Specialists}\label{sec:cmd}
-We train four six-hand specialists (Table~\ref{tab:task}), each on one command. Axis specialists succeed only on their own axis ($\le1.3\%$ full turns elsewhere, $\le15.2\%$ chain) and drop far more ($8.2$--$30.5\%$ vs.\ $3.7\%$). The $SO(3)$-only specialist tumbles objects, giving high FT but poor orbit tracking ($14.9$ roll and $0.1$ yaw WP vs.\ $79.5$ and $39.8$ for \ours{}). Joint training beats roll and pitch specialists on their own axes, hits more yaw waypoints ($39.8$ vs.\ $36.2$), and achieves the best chaining and retention.
+\para{Single-command specialists.} We also train four six-hand specialists (Table~\ref{tab:task}), each on one command. Axis specialists succeed only on their own axis ($\le1.3\%$ full turns elsewhere, $\le15.2\%$ chain) and drop far more ($8.2$--$30.5\%$ vs.\ $3.7\%$). The $SO(3)$-only specialist tumbles objects, giving high FT but poor orbit tracking ($14.9$ roll and $0.1$ yaw WP vs.\ $79.5$ and $39.8$ for \ours{}). Joint training beats roll and pitch specialists on their own axes, hits more yaw waypoints ($39.8$ vs.\ $36.2$), and achieves the best chaining and retention.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-command specialists vs.\ \ours{}} (six-hand mean, FT\,/\,WP per axis). Red: off-command or orbit-tracking failures.}
+\caption{\textbf{Single-command specialists vs.\ \ours{}} (six-hand mean, FT\,/\,WP per axis).}
 \label{tab:task}
 \scriptsize
 \setlength{\tabcolsep}{2.3pt}
@@ -267,10 +264,10 @@ We train four six-hand specialists (Table~\ref{tab:task}), each on one command. 
 \toprule
 Trained command & $-X$ & $-Y$ & $+Z$ & Goals & Chain & Drop$\downarrow$ \\
 \midrule
-$-X$ only & 87.4\,/\,75.4 & \dn{1.2\,/\,1.2} & \dn{0.0\,/\,0.1} & \dn{0.12} & \dn{0.0} & 30.5 \\
-$-Y$ only & \dn{0.8\,/\,0.8} & 81.3\,/\,68.2 & \dn{0.1\,/\,0.1} & \dn{0.13} & \dn{0.0} & 12.9 \\
-$+Z$ only & \dn{0.7\,/\,3.1} & \dn{1.3\,/\,2.7} & \best{82.7}\,/\,36.2 & \dn{0.29} & \dn{15.2} & \phantom{0}8.2 \\
-$SO(3)$ only & 88.2\,/\,\dn{14.9} & 89.4\,/\,\dn{24.7} & 94.8\,/\,\dn{0.1} & \best{12.60} & 79.3 & \phantom{0}7.7 \\
+$-X$ only & 87.4\,/\,75.4 & 1.2\,/\,1.2 & 0.0\,/\,0.1 & 0.12 & 0.0 & 30.5 \\
+$-Y$ only & 0.8\,/\,0.8 & 81.3\,/\,68.2 & 0.1\,/\,0.1 & 0.13 & 0.0 & 12.9 \\
+$+Z$ only & 0.7\,/\,3.1 & 1.3\,/\,2.7 & \best{82.7}\,/\,36.2 & 0.29 & 15.2 & \phantom{0}8.2 \\
+$SO(3)$ only & 88.2\,/\,14.9 & 89.4\,/\,24.7 & 94.8\,/\,0.1 & \best{12.60} & 79.3 & \phantom{0}7.7 \\
 \midrule
 \ours{} (ours) & \best{91.4\,/\,79.5} & \best{85.3\,/\,83.9} & 76.9\,/\,\best{39.8} & 10.41 & \best{83.4} & \best{\phantom{0}3.7} \\
 \bottomrule
@@ -280,7 +277,7 @@ $SO(3)$ only & 88.2\,/\,\dn{14.9} & 89.4\,/\,\dn{24.7} & 94.8\,/\,\dn{0.1} & \be
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Ablations}, each trained from scratch under an identical single-GPU budget (six-hand mean, plus tendon-driven \textit{Shadow} $+Z$). Red: drop ${>}5$ points (${>}12\%$ for Goals).}
+\caption{\textbf{Ablations}, each trained from scratch under an identical single-GPU budget (six-hand mean, plus tendon-driven \textit{Shadow} $+Z$).}
 \label{tab:abl}
 \scriptsize
 \setlength{\tabcolsep}{2.1pt}
@@ -294,19 +291,19 @@ Mechanism removed & Axis & $+Z$ & Goals & Chain & Shad.\,$+Z$ & $+Z$ & Chain \\
 \ours{} (full control) & \best{80.5} & \best{73.7} & \best{6.98} & \best{75.4} & \best{59.4} & \best{30.0} & \best{28.9} \\
 \midrule
 \multicolumn{8}{l}{\textit{Cross-hand value \& action interfaces}} \\
-\quad w/o hand$\times$cmd critic & \dn{61.0} & \dn{29.4} & \dn{3.11} & \dn{32.3} & \dn{\phantom{0}0.0} & \dn{\phantom{0}4.1} & \dn{\phantom{0}5.0} \\
-\quad w/o 42 functional roles & \dn{75.1} & \dn{53.7} & \dn{5.31} & \dn{61.7} & \dn{14.9} & \dn{13.1} & \dn{17.8} \\
-\quad w/o cradle $\tanh$ decoder & \dn{74.9} & \dn{62.7} & \dn{5.51} & \dn{58.9} & \dn{\phantom{0}6.8} & \dn{19.3} & \dn{14.7} \\
-\quad w/o cradle-pose reg. & 78.8 & 71.0 & \dn{6.13} & \dn{69.1} & \dn{53.1} & 26.5 & \dn{22.1} \\
+\quad w/o hand$\times$cmd critic & 61.0 & 29.4 & 3.11 & 32.3 & \phantom{0}0.0 & \phantom{0}4.1 & \phantom{0}5.0 \\
+\quad w/o 42 functional roles & 75.1 & 53.7 & 5.31 & 61.7 & 14.9 & 13.1 & 17.8 \\
+\quad w/o cradle $\tanh$ decoder & 74.9 & 62.7 & 5.51 & 58.9 & \phantom{0}6.8 & 19.3 & 14.7 \\
+\quad w/o cradle-pose reg. & 78.8 & 71.0 & 6.13 & 69.1 & 53.1 & 26.5 & 22.1 \\
 \multicolumn{8}{l}{\textit{Object-centric geometry \& gait history}} \\
-\quad w/o 4-frame gait history & 81.8 & \dn{68.0} & 7.10 & 74.8 & \dn{49.4} & \dn{21.5} & 26.2 \\
-\quad w/o surface PointNet & 81.1 & 69.8 & 7.45 & 73.8 & \dn{42.8} & \dn{24.4} & 29.5 \\
+\quad w/o 4-frame gait history & 81.8 & 68.0 & 7.10 & 74.8 & 49.4 & 21.5 & 26.2 \\
+\quad w/o surface PointNet & 81.1 & 69.8 & 7.45 & 73.8 & 42.8 & 24.4 & 29.5 \\
 \bottomrule
 \end{tabular}
 \vspace{-3pt}
 \end{table}
 
-\subsection{Which Components Matter?}\label{sec:abl}
+\subsection{Ablation Study}\label{sec:abl}
 Removing any single mechanism under a matched single-GPU budget hurts (Table~\ref{tab:abl}). The separate value heads matter most: a shared critic cuts seen yaw from $73.7$ to $29.4\%$ ($4.1\%$ unseen) and collapses \textit{Shadow} yaw to zero. Replacing the 42 roles with a flat 25-slot head loses $20.0$ points of yaw and $11.1$ of unseen chaining, while dropping the cradle $\tanh$ decoder hurts every metric and cradle regularization helps long chains. Gait history and surface PointNet barely affect roll but are crucial for unseen yaw ($-8.5$, $-5.6$) and \textit{Shadow} ($-10.0$, $-16.6$), where contact timing and geometry must be sensed online.
 
 \begin{table}[t]
@@ -349,7 +346,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & 3-Ax & Chain \\
 \vspace{-5pt}
 \end{table}
 
-\subsection{Distillation for Deployment}\label{sec:student}
+\subsection{Distillation and Real-World Deployment}\label{sec:student}
 Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under ViserDex noise, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with ViserDex~\citep{viserdex} (Fig.~\ref{fig:qual}, bottom), the student completes both continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Over 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30.
 
 \section{Limitations and Conclusion}
