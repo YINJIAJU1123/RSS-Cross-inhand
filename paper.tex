@@ -74,16 +74,6 @@ Our contributions are:
 \para{Object-centric generalists.} Specifying skills at the object improves generalization across shapes. UniDexGrasp++ learns geometry-aware grasping across thousands of objects~\citep{unidexgraspp}, while object-centric policies track object trajectories for human-referenced manipulation~\citep{objdex,dextrack} and zero-shot tool use~\citep{simtoolreal}, and DAPL learns dynamics-aware point features in clutter~\citep{dapl}. All of these generalize across objects on a single hand. Across \emph{hands}, the bottleneck moves to the action and value interfaces.
 
 \section{Method}
-\begin{figure*}[t]
-\centering
-\begin{minipage}[c]{0.75\textwidth}
-\includegraphics[width=\linewidth,trim=111 2 111 2,clip]{figures/fig2-rollouts-outlined.pdf}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.23\textwidth}
-\caption{\textbf{One policy, six hands, four commands.} Deterministic rollouts of the final \ours{} policy. Left: axis rotation (\textit{Allegro} rolls a duck, \textit{Shadow} pitches a corner block, \textit{LEAP} yaws a Rubik's cube). Right: $SO(3)$ reorientation toward the goal at far right (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}). Times are seconds after takeover.}\label{fig:qual}
-\end{minipage}
-\vspace{-5pt}
-\end{figure*}
 \ours{} is a single goal-conditioned policy $\pi_\theta(u_t\,|\,o_t,h)$ that rotates or reorients a held object across a suite of robot hands $h\in\mathcal{H}$.
 
 \subsection{Problem Formulation}\label{sec:task}
@@ -103,12 +93,12 @@ Every quantity lives in the current hand's palm frame so a command induces ident
 With $\phi_{\mathrm{obj}}$, the 756-D observation combines a 393-D state (padded joint/actuator signals, fingertip poses/contacts, 6D pose~\citep{rot6d}, command $g_t$, a 49-D object one-hot zeroed at test time, and an 8-D physical descriptor) and a four-frame history with finite differences $H_t=[h_{t:t-3}\,\|\,\Delta h_{t:t-2}]$ (57-D/frame of cradle-relative joints, actions, and pose), separating approaching from releasing fingers without recurrence. A masked running normalizer updates moments only on active slots so absent fingers stay zero.
 
 \subsection{Shared Policy and Action Decoder}\label{sec:act}
-The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ (Thumb--Little) and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ (identity, palm width, active ratios, tendon flag, stiffness, effort limit, tilt) modulates active fingers via identity-initialized FiLM~\citep{film}, and two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
-\begin{align}
- \tilde{z}_i &= \big(\mathbf{1}+\gamma(e_h)\big)\odot z_i + \beta(e_h),\qquad i\in\mathcal{F}_h, \label{eq:film}\\
- \mathrm{Attn}_h &= \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+\mathcal{M}_h\Big)V, \label{eq:attn}
-\end{align}
-with $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$, $-\infty$ otherwise, and zero-initialized $\gamma,\beta$. Each slot $s$ maps to a functional motor role $r(h,s)\in\{1,\dots,42\}$ (30 shared across hands for flexion, spread, finger roll, coupled tendons, and palm arch, plus 12 thumb-specific roles) decoded around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
+The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ (Thumb--Little) and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ (identity, palm width, active ratios, tendon flag, stiffness, effort limit, tilt) modulates active fingers via zero-initialized FiLM~\citep{film}, $\tilde{z}_i=(\mathbf{1}+\gamma(e_h))\odot z_i+\beta(e_h)$ ($i\in\mathcal{F}_h$), and two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
+\begin{equation}
+ \mathrm{Attn}_h(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+\mathcal{M}_h\Big)V,
+ \label{eq:attn}
+\end{equation}
+where $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$ and $-\infty$ otherwise. Each slot $s$ maps to a functional motor role $r(h,s)\in\{1,\dots,42\}$ (30 shared across hands for flexion, spread, finger roll, coupled tendons, and palm arch, plus 12 thumb-specific roles) decoded around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
 \begin{equation}
 \begin{aligned}
  \mu_{h,s} &= b\tanh\!\big(\atanh(u_{h,s}^{\mathrm{cradle}}/b)+g_{h,s}\delta_{h,s}\big)m_{h,s}, \\
@@ -119,21 +109,20 @@ with $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$, $-\infty$ otherw
 with bound $b=1.15$, span gain $g_{h,s}=\clip(1.75/\bar{\sigma}_{h,s},0.55,1)$ from joint span $\bar{\sigma}_{h,s}$ (rad), and attended per-finger residual $\Delta^{\mathrm{digit}}_{h,s}$. Zero residual ($\delta_{h,s}=0$) holds the cradle for stable exploration, while $\tanh$ keeps gradients smooth near joint limits.
 
 \subsection{Reward Design and Multi-Head Critic}\label{sec:value}
-Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and pitch. We instead attach $a_0=R_0^\top a$ at reset and penalize only off-axis wobble,
+Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and pitch. We instead attach the commanded axis to the object at reset and penalize only off-axis wobble,
 \begin{equation}
- C_{\mathrm{tilt}}(R_t)=\lambda_c\big(1-a^\top R_t\,a_0\big),
+ C_{\mathrm{tilt}}(R_t)=\lambda_c\big(1-a^\top R_t\,a_0\big),\qquad a_0=R_0^\top a,
  \label{eq:tilt}
 \end{equation}
 which vanishes for every rotation $R_t=\rot(a,\theta)R_0$ ($\lambda_c=1.8$ for $X/Y$, $2.6$ for $Z$, $0$ for $SO(3)$). The reward adds geodesic progress, spin about $a$, waypoint bonuses, cradle regularization, contact proximity, smoothness, and drop penalties.
 
-\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses 24 nonlinear heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes GAE advantages per group using cross-GPU moments $(\mu_{h,c},\sigma_{h,c})$. Log-likelihood masks absent slots, while entropy and KL scale by $\bar{M}/M_h$ so high-DoF hands do not dominate:
-\begin{align}
- \hat{A}_t^{(h,c)} &= \frac{A_t^{(h,c)}-\mu_{h,c}}{\sigma_{h,c}+\varepsilon},\quad
- \log\pi_\theta = \sum_{s=1}^{S} m_{h,s}\log\pi_{\theta,s}, \label{eq:adv}\\
- \mathrm{H}_h &= \tfrac{\bar{M}}{M_h}\!\sum_{s=1}^{S} m_{h,s}\mathrm{H}_s,\quad
- D_{\mathrm{KL}}^{(h)} = \tfrac{\bar{M}}{M_h}\!\sum_{s=1}^{S} m_{h,s}D_{\mathrm{KL}}^{(s)}. \label{eq:entkl}
-\end{align}
-We train on four H100 GPUs ($17{,}280$ worlds, $12{,}000$ updates, $3.32$\,B transitions, 33\,h).
+\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses 24 nonlinear heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes GAE advantages per group using cross-GPU moments $(\mu_{h,c},\sigma_{h,c})$ while masking absent actuators in the policy log-likelihood:
+\begin{equation}
+ \hat{A}_t^{(h,c)} = \frac{A_t^{(h,c)}-\mu_{h,c}}{\sigma_{h,c}+\varepsilon},\qquad
+ \log\pi_\theta = \sum_{s=1}^{S} m_{h,s}\log\pi_{\theta,s}.
+ \label{eq:adv}
+\end{equation}
+Entropy and KL terms are scaled by $\bar{M}/M_h$ so high-DoF hands do not dominate updates. We train on four H100 GPUs ($17{,}280$ worlds, $12{,}000$ updates, $3.32$\,B transitions, 33\,h).
 
 \subsection{Distillation for Real-World Deployment}\label{sec:distill}
 For RGB deployment with ViserDex~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} ($600$ updates, $57$\,M steps) into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and cradle decoder:
@@ -183,6 +172,12 @@ We design the experiments to answer six questions. \textbf{Q1:} Can one policy m
 \para{Protocol and metrics.} Each checkpoint runs deterministically from 50 random starts per (hand, object, command) cell with object identity zeroed and drops counted as failures ($232{,}800$ episodes for \ours{}). For axis commands we report $90^\circ$ and full $360^\circ$ turn rates (\textbf{FT}) within $10$\,s and mean waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance), separating clean rotation from tumbling. For $SO(3)$ we report $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s reset-free sequence: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ $1$\,s hold ($15^\circ$). \textbf{Drop} averages over commands.
 
 \subsection{Multi-Hand Mastery}\label{sec:mastery}
+\begin{figure}[t]
+\centering\includegraphics[width=0.96\columnwidth]{figures/fig2-demo-outlined.pdf}
+\vspace{1pt}
+\caption{\textbf{Qualitative rollouts in simulation and on physical hands.} Top: deterministic rollouts of \ours{} across all six simulated hands on axis rotation (\textit{Allegro} roll, \textit{Shadow} pitch, \textit{LEAP} yaw) and $SO(3)$ reorientation (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}, goal shown at right). Bottom: zero-shot real-world deployment of the single distilled student on physical \textit{Revo3} and \textit{LEAP} hands for $+Z$ rotation and $SO(3)$ reorientation with a rubber duck, with the final pose at right.}\label{fig:qual}
+\vspace{-3pt}
+\end{figure}
 One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) completes full revolutions on all six hands: $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw, with $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. In $SO(3)$ mode it reaches a goal in $93.2\%$ of episodes, with rarer $1$\,s holds ($39.1\%$) because goals resample on arrival. Seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing (Fig.~\ref{fig:results}a).
 
 \subsection{Zero-Shot Generalization}\label{sec:gen}
@@ -355,7 +350,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & 3-Ax & Chain \\
 \end{table}
 
 \subsection{Distillation for Deployment}\label{sec:student}
-Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under ViserDex noise, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with ViserDex~\citep{viserdex} over 30 duck trials per command (Table~\ref{tab:real}), the student beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30.
+Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under ViserDex noise, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with ViserDex~\citep{viserdex} (Fig.~\ref{fig:qual}, bottom), the student completes both continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Over 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30.
 
 \section{Limitations and Conclusion}
 \para{Limitations.} All hands use a fixed, tilted wrist, and we train one rotation direction per axis. Real-robot tests so far cover two hands and one object, and we next test whether the unseen-object advantage seen in simulation carries over to unseen real objects. Specialists and ablations use one seed each, and the gain over specialists is clear only on unseen objects. \para{Conclusion.} Aligning observations, actions, and values at the object lets one compact policy manipulate objects in-hand across six hands.
