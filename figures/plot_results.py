@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Render the results strip (Fig. 4) from results.json.
 
-(a) OmniMorph scaling across all three rotation axes (-X, -Y, +Z) on seen and unseen shapes,
-(b) Single-hand specialist -> OmniMorph shift per hand on Seen-30 vs. Unseen-38,
-(c) Unseen-38 drop rate per hand (Single-hand specialists vs. OmniMorph).
+(a) OmniWhirl scaling across all three rotation axes (-X, -Y, +Z) on seen and unseen shapes,
+(b) Single-hand specialist -> OmniWhirl shift per hand on Seen-30 vs. Unseen-38,
+(c) Unseen-38 drop rate per hand (Single-hand specialists vs. OmniWhirl).
 """
 import json
 from pathlib import Path
@@ -68,11 +68,11 @@ ax.set_xticks([0, 1, 2, 3])
 ax.set_ylim(0, 100)
 ax.set_xlabel("Training transitions (billions)")
 ax.set_ylabel("Full-turn success (%)")
-ax.set_title(r"(a) OmniMorph scaling ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
+ax.set_title(r"(a) OmniWhirl scaling ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
 ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 starts per cell", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
 
-# ---------------- (b) specialist -> OmniMorph (best converged) ----------------
+# ---------------- (b) specialist -> OmniWhirl (best converged) ----------------
 ax = axes[1]
 ph = R["per_hand"]
 
@@ -104,12 +104,12 @@ ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
 ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
-ax.set_title(r"(b) Single-hand specialist $\rightarrow$ OmniMorph", loc="left", pad=3)
+ax.set_title(r"(b) Single-hand specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
 ax.set_xlim(73.5, 93.2)
 ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
 ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniMorph (ours)")],
+                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
           loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
 
 # ---------------- (c) unseen drop rates ----------------
@@ -120,7 +120,7 @@ xs = list(range(len(allh) + 1))
 spec = [ph["spec_10k"][h]["u38_drop"] for h in allh] + [R["macro"]["spec_10k"]["u38_drop"]]
 gen = [ph["found_12k"][h]["u38_drop"] for h in allh] + [R["macro"]["found_12k"]["u38_drop"]]
 ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.85, label="Single-hand specialists", hatch="////")
-ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="OmniMorph (ours)")
+ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="OmniWhirl (ours)")
 ax.text(xs[-1] - w / 2 - 0.06, spec[-1] + 0.45, f"{spec[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=ORANGE)
 ax.text(xs[-1] + w / 2 + 0.10, gen[-1] + 0.45, f"{gen[-1]:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
 ax.set_xticks(xs)

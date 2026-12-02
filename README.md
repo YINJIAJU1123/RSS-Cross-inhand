@@ -1,4 +1,4 @@
-# OmniMorph: One Policy for Multi-Axis In-Hand Rotation Across Robot Morphologies
+# OmniWhirl: One Policy for Multi-Axis In-Hand Rotation Across Robot Morphologies
 
 Anonymous RSS 2027 Stage 1 manuscript (5 pages + 1 page of references).
 
@@ -10,8 +10,8 @@ tectonic paper.tex        # or: latexmk -pdf paper.tex
 ## Figures
 | File | Source |
 |---|---|
-| `figures/fig1-pipeline-outlined.pdf` | slide 27 of `figures/OmniMorph-Figs.pptx` (method overview) |
-| `figures/fig2-rollouts-outlined.pdf` | slide 24 of `figures/OmniMorph-Figs.pptx` (qualitative rollouts) |
+| `figures/fig1-pipeline-outlined.pdf` | slide 27 of `figures/OmniWhirl-Figs.pptx` (method overview) |
+| `figures/fig2-rollouts-outlined.pdf` | slide 24 of `figures/OmniWhirl-Figs.pptx` (qualitative rollouts) |
 | `figures/results*.pdf` | `figures/plot_results.py` from `figures/results.json` |
 
 Export slides with LibreOffice (`soffice --headless --convert-to pdf`), then outline fonts with Ghostscript
