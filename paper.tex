@@ -61,9 +61,9 @@ We introduce \ours{}, a single policy that rolls, pitches, yaws, and freely reor
 
 Our contributions are:
 \begin{enumerate}
-\item \textbf{A single cross-hand foundation policy} for rolling, pitching, yawing, and freely reorienting objects on structurally different hands, together with an RGB-based student for deployment.
+\item \textbf{A single cross-hand foundation policy} for in-hand manipulation on structurally different hands, together with an RGB-based student for deployment.
 \item \textbf{Object-centric interfaces for cross-hand learning}: a palm-frame object observation, a functional-role cradle decoder, and hand--command value heads, each shown to be necessary by ablations.
-\item \textbf{Extensive evaluation in simulation and on real robots}, against single-hand and single-command specialists, on unseen objects and axes, and on physical LEAP and Revo3 hands.
+\item \textbf{Multi-skill manipulation in one policy}: roll, pitch, yaw, and $SO(3)$ reorientation are learned jointly and chained without resets, outperforming single-command specialists that fail outside their own skill, and carry over to physical LEAP and Revo3 hands.
 \end{enumerate}
 
 \section{Related Work}
