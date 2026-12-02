@@ -4,7 +4,7 @@
 \usepackage[numbers]{natbib}
 \usepackage{balance}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={OmniWhirl: A Cross-Hand Motor Foundation Policy for Multi-Axis In-Hand Manipulation},pdfauthor={}}
+\hypersetup{pdftitle={OmniWhirl: A Cross-Hand Foundation Policy for Multi-Axis In-Hand Manipulation},pdfauthor={}}
 \newcommand{\rot}{\operatorname{Rot}}
 \newcommand{\clip}{\operatorname{clip}}
 \newcommand{\atanh}{\operatorname{atanh}}
@@ -35,7 +35,7 @@
 \renewcommand{\dblfloatpagefraction}{0.85}
 \setcounter{topnumber}{4}\setcounter{dbltopnumber}{3}
 \begin{document}
-\title{OmniWhirl: A Cross-Hand Motor Foundation\\Policy for Multi-Axis In-Hand Manipulation}
+\title{OmniWhirl: A Cross-Hand Foundation Policy\\for Multi-Axis In-Hand Manipulation}
 \author{Author Names Omitted for Anonymous Review\ifx\RSSPaperID\empty\else. Paper-ID \RSSPaperID\fi}
 \maketitle
 \begin{figure*}[t]
@@ -57,7 +57,7 @@ Sharing one policy across hands is difficult because they differ in exactly the 
 
 Our key insight is that the task lives at the object, not at the fingers. Whether a hand has four direct-drive fingers or five tendon-driven ones, turning an object about a given axis, or toward a given goal, requires the same motion of the object surface. We therefore state every command in the palm frame of the current hand and leave the hand-specific part, which finger pushes where, to the action decoder. Aligning observations, actions, and values in this way lets structurally different hands share one policy without giving up per-hand skill, and because the policy cannot memorize any single hand's contact pattern, it also generalizes better to unseen objects. We realize this idea with three interfaces (Fig.~\ref{fig:pipeline}): (i) an object-centric observation of surface geometry, desired surface motion, and gait history, (ii) an action space of functional motor roles shared across hands, decoded around each hand's resting grasp, and (iii) a separate value head for every hand--command pair.
 
-We introduce \ours{}, a single motor foundation policy that rolls, pitches, yaws, and freely reorients a wide range of objects on six robot hands. It completes full turns about every axis on every hand without knowing which object it holds, chains commands without resets, and transfers zero-shot to unseen objects and untrained axes. Against specialists that share its architecture and rewards, it performs better with far fewer parameters, most clearly on unseen objects. We then distill it into a single RGB-based student and deploy it zero-shot on physical LEAP and Revo3 hands.
+We introduce \ours{}, a single foundation policy that rolls, pitches, yaws, and freely reorients a wide range of objects on six robot hands. It completes full turns about every axis on every hand without knowing which object it holds, chains commands without resets, and transfers zero-shot to unseen objects and untrained axes. Against specialists that share its architecture and rewards, it performs better with far fewer parameters, most clearly on unseen objects. We then distill it into a single RGB-based student and deploy it zero-shot on physical LEAP and Revo3 hands.
 
 Our contributions are:
 \begin{enumerate}
@@ -86,10 +86,8 @@ Our contributions are:
 \end{figure*}
 \ours{} is one goal-conditioned policy $\pi(\cdot\,|\,o,h)$ that rotates or reorients a held object for any hand $h$ in our suite.
 
-\subsection{Task Formulation}\label{sec:task}
-We use right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}). Each wrist is fixed and tilted down by $22^\circ$--$24^\circ$ with the fingers cupped, so the palm forms a \emph{cradle} that holds the object even when the fingers stay still. We train on 30 objects with rounded, faceted, and asymmetric shapes from public datasets~\citep{ycb,omni,linemod,wmcraft}, and evaluate on 38 unseen YCB objects. We simulate in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes.
-
-At reset we sample one of four commands with probabilities $(0.2,0.2,0.3,0.3)$: rotation about palm axis $a\in\{-X,-Y,+Z\}$, or random $SO(3)$ reorientation. Axis waypoints are anchored to the initial orientation $R_0$,
+\subsection{Problem Formulation}\label{sec:task}
+Each hand operates with a fixed, slightly tilted wrist and cupped fingers, forming a palm-up \emph{cradle} that holds the object even when the fingers stay still. At each reset we sample one of four palm-frame commands with probabilities $(0.2,0.2,0.3,0.3)$: continuous rotation about palm axis $a\in\{-X,-Y,+Z\}$, or random $SO(3)$ reorientation. Axis waypoints are anchored to the initial orientation $R_0$,
 \begin{equation}
  R_k^\star=\rot(a,\, k\pi/8)\,R_0,\qquad k=1,2,\ldots,
  \label{eq:goal}
@@ -151,8 +149,10 @@ Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 &
 \section{Experiments}
 We design the experiments to answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does pooling hands hurt or help versus single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which components matter? \textbf{Q6:} Can it be distilled for deployment?
 
-\subsection{Setup}\label{sec:setup}
-Every checkpoint runs deterministically from 50 random starts per (hand, object, command) cell, with object identity zeroed and drops counted as failures. For axis commands we report the rate of $90^\circ$ and full $360^\circ$ turns (\textbf{FT}) within $10$\,s, and the mean number of orbit waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance). WP separates clean axis rotation from tumbling. For $SO(3)$ we report the $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and the $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s sequence without reset: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ hold a face for $1$\,s ($15^\circ$). \textbf{Drop} is averaged over commands. We call the 30 training objects \emph{Seen-30} and the 38 unseen YCB objects \emph{Unseen-38}. The final policy alone is evaluated on $232{,}800$ episodes.
+\subsection{Experimental Setup}\label{sec:setup}
+\para{Hands, objects, and simulation.} We evaluate on right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with its wrist tilted down by $22^\circ$--$24^\circ$. We train on 30 objects with rounded, faceted, and asymmetric shapes from public datasets~\citep{ycb,omni,linemod,wmcraft} (\emph{Seen-30}), and test zero-shot transfer on 38 unseen YCB objects (\emph{Unseen-38}). All runs simulate in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes.
+
+\para{Protocol and metrics.} Every checkpoint runs deterministically from 50 random starts per (hand, object, command) cell, with object identity zeroed and drops counted as failures ($232{,}800$ episodes for the final policy). For axis commands we report $90^\circ$ and full $360^\circ$ turn rates (\textbf{FT}) within $10$\,s, and mean orbit waypoints reached (\textbf{WP}, $11^\circ$/$5^\circ$ tolerance), which separates clean axis rotation from tumbling. For $SO(3)$ we report the $10^\circ$ reach rate (\textbf{Hit}), goals per $10$\,s (\textbf{Goals}), and $1$\,s hold rate (\textbf{Hold}). \textbf{Chain} is a $15$\,s reset-free sequence: $+Z$ ($90^\circ$) $\rightarrow$ $-X$ or $-Y$ ($90^\circ$) $\rightarrow$ $1$\,s face hold ($15^\circ$). \textbf{Drop} averages across commands.
 
 
 

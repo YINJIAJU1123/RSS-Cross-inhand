@@ -1,4 +1,4 @@
-# OmniWhirl: A Cross-Hand Motor Foundation Policy for Multi-Axis In-Hand Manipulation
+# OmniWhirl: A Cross-Hand Foundation Policy for Multi-Axis In-Hand Manipulation
 
 Anonymous RSS 2027 Stage 1 manuscript (5 pages + 1 page of references).
 
