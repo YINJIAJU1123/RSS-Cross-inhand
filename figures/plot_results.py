@@ -17,6 +17,7 @@ from matplotlib.lines import Line2D
 OUT = Path(__file__).resolve().parent
 R = json.loads((OUT / "results.json").read_text())
 
+TEAL, ORANGE = "#087765", "#ad501e"
 SKY, RED, MINT = "#60C1E5", "#E00000", "#4ADD82"
 SKY_TXT, RED_TXT, MINT_TXT = "#228AB2", "#C80000", "#1E9E52"
 CREAM, AMBER = "#FFF2A5", "#EE6200"
@@ -97,14 +98,14 @@ for h in hands:
     x0, y0, x1, y1 = seen(s), unseen(s), seen(g), unseen(g)
     sx.append(x0); sy.append(y0); gx.append(x1); gy.append(y1)
     ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.65, mutation_scale=6, shrinkA=2.2, shrinkB=2.4))
-    ax.plot(x0, y0, "o", ms=3.6, mfc=CREAM, mec=CREAM_EDGE, mew=0.8, zorder=3)
-    ax.plot(x1, y1, "o", ms=3.6, mfc=AMBER, mec=AMBER_EDGE, mew=0.65, zorder=4)
+    ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
+    ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
     dx, dy = offsets[h]
     ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
 ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.0, mutation_scale=7.5, shrinkA=3, shrinkB=3.4))
-ax.plot(mx0, my0, "*", ms=6.6, mfc=CREAM, mec=CREAM_EDGE, mew=0.8, zorder=5)
-ax.plot(mx1, my1, "*", ms=6.6, mfc=AMBER, mec=AMBER_EDGE, mew=0.65, zorder=6)
+ax.plot(mx0, my0, "*", ms=6.4, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
+ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
 ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
@@ -112,8 +113,8 @@ ax.set_title(r"(b) Specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
 ax.set_xlim(73.5, 93.2)
 ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc=CREAM, mec=CREAM_EDGE, mew=0.8, ms=3.8, label="Single-hand specialist"),
-                   Line2D([], [], marker="o", ls="", mfc=AMBER, mec=AMBER_EDGE, mew=0.65, ms=3.8, label="OmniWhirl (ours)")],
+ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
+                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
           loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
 
 # ---------------- (c) Unseen-38 gains by task ----------------
