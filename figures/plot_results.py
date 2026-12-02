@@ -17,7 +17,11 @@ from matplotlib.lines import Line2D
 OUT = Path(__file__).resolve().parent
 R = json.loads((OUT / "results.json").read_text())
 
-TEAL, ORANGE, BLUE, VIOLET, INK, GREY = "#087765", "#ad501e", "#275f87", "#654b80", "#182d3a", "#8a99a3"
+SKY, RED, MINT = "#60C1E5", "#E00000", "#4ADD82"
+SKY_TXT, RED_TXT, MINT_TXT = "#228AB2", "#C80000", "#1E9E52"
+CREAM, AMBER = "#FFEEB3", "#FF9808"
+CREAM_EDGE, AMBER_EDGE = "#B8841E", "#C46500"
+INK, GREY = "#182d3a", "#8a99a3"
 plt.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Nimbus Roman", "Liberation Serif", "DejaVu Serif"],
@@ -45,23 +49,23 @@ fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.94), gridspec_kw={"width_ratios"
 ax = axes[0]
 pts = R["scaling"]
 series = [
-    ("s30_x", r"Seen $-X$", TEAL, "-"),
-    ("s30_y", r"Seen $-Y$", VIOLET, "-"),
-    ("s30_z", r"Seen $+Z$", BLUE, "-"),
-    ("u38_x", r"Unseen $-X$", TEAL, "--"),
-    ("u38_y", r"Unseen $-Y$", VIOLET, "--"),
-    ("u38_z", r"Unseen $+Z$", BLUE, "--"),
+    ("s30_x", r"Seen $-X$", SKY, SKY_TXT, "-"),
+    ("s30_y", r"Seen $-Y$", RED, RED_TXT, "-"),
+    ("s30_z", r"Seen $+Z$", MINT, MINT_TXT, "-"),
+    ("u38_x", r"Unseen $-X$", SKY, SKY_TXT, "--"),
+    ("u38_y", r"Unseen $-Y$", RED, RED_TXT, "--"),
+    ("u38_z", r"Unseen $+Z$", MINT, MINT_TXT, "--"),
 ]
-for key, lab, col, ls in series:
+for key, lab, col, _, ls in series:
     xy = [(p["transitions_B"], p[key], p["repeats"]) for p in pts if key in p]
-    ax.plot([a for a, _, _ in xy], [b for _, b, _ in xy], ls, color=col, lw=1.05, zorder=2)
+    ax.plot([a for a, _, _ in xy], [b for _, b, _ in xy], ls, color=col, lw=1.25, zorder=2)
     for a, b, r in xy:
-        ax.plot(a, b, "o", ms=2.1 if r == 50 else 1.65, mfc=col if r == 50 else "white", mec=col, mew=0.6, zorder=3)
+        ax.plot(a, b, "o", ms=2.15 if r == 50 else 1.7, mfc=col if r == 50 else "white", mec=col, mew=0.65, zorder=3)
 
 nudge = {"s30_x": 2.0, "s30_y": 0.4, "s30_z": -1.5, "u38_x": 2.4, "u38_y": -2.4, "u38_z": 0.0}
-for key, lab, col, _ in series:
+for key, lab, _, tcol, _ in series:
     last = [p for p in pts if key in p][-1]
-    ax.text(last["transitions_B"] + 0.08, last[key] + nudge[key], lab, color=col, fontsize=5.9, va="center")
+    ax.text(last["transitions_B"] + 0.08, last[key] + nudge[key], lab, color=tcol, fontsize=5.9, va="center")
 
 ax.set_xlim(0, 4.45)
 ax.set_xticks([0, 1, 2, 3])
@@ -70,7 +74,7 @@ ax.set_xlabel("Training transitions (billions)")
 ax.set_ylabel("Full-turn success (%)")
 ax.set_title(r"(a) OmniWhirl scaling ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
-ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 starts per cell", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
+ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 random starts", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
 
 # ---------------- (b) specialist -> OmniWhirl (best converged) ----------------
 ax = axes[1]
@@ -93,14 +97,14 @@ for h in hands:
     x0, y0, x1, y1 = seen(s), unseen(s), seen(g), unseen(g)
     sx.append(x0); sy.append(y0); gx.append(x1); gy.append(y1)
     ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.65, mutation_scale=6, shrinkA=2.2, shrinkB=2.4))
-    ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
-    ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
+    ax.plot(x0, y0, "o", ms=3.6, mfc=CREAM, mec=CREAM_EDGE, mew=0.8, zorder=3)
+    ax.plot(x1, y1, "o", ms=3.6, mfc=AMBER, mec=AMBER_EDGE, mew=0.65, zorder=4)
     dx, dy = offsets[h]
     ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
 ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.0, mutation_scale=7.5, shrinkA=3, shrinkB=3.4))
-ax.plot(mx0, my0, "*", ms=6.4, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
-ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
+ax.plot(mx0, my0, "*", ms=6.6, mfc=CREAM, mec=CREAM_EDGE, mew=0.8, zorder=5)
+ax.plot(mx1, my1, "*", ms=6.6, mfc=AMBER, mec=AMBER_EDGE, mew=0.65, zorder=6)
 ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 full turn, 3-axis mean (%)")
 ax.set_ylabel(r"Unseen-38 full turn (%)")
@@ -108,8 +112,8 @@ ax.set_title(r"(b) Specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
 ax.set_xlim(73.5, 93.2)
 ax.set_ylim(33.5, 61.5)
 ax.grid(lw=0.35, color="#dfe6ea")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
+ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc=CREAM, mec=CREAM_EDGE, mew=0.8, ms=3.8, label="Single-hand specialist"),
+                   Line2D([], [], marker="o", ls="", mfc=AMBER, mec=AMBER_EDGE, mew=0.65, ms=3.8, label="OmniWhirl (ours)")],
           loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
 
 # ---------------- (c) Unseen-38 gains by task ----------------
@@ -130,11 +134,11 @@ w = 0.36
 xs = list(range(len(metrics)))
 spec = [m[1] for m in metrics]
 gen = [m[2] for m in metrics]
-ax.bar([x - w / 2 for x in xs], spec, w, color="white", edgecolor=ORANGE, lw=0.85, label="Single-hand specialists", hatch="////")
-ax.bar([x + w / 2 for x in xs], gen, w, color=TEAL, lw=0, label="OmniWhirl (ours)")
+ax.bar([x - w / 2 for x in xs], spec, w, color=CREAM, edgecolor=CREAM_EDGE, lw=0.75, label="Single-hand specialists")
+ax.bar([x + w / 2 for x in xs], gen, w, color=AMBER, edgecolor=AMBER_EDGE, lw=0.6, label="OmniWhirl (ours)")
 for x, s_val, g_val in zip(xs, spec, gen):
     diff = round(g_val, 1) - round(s_val, 1)
-    ax.text(x + w / 2, g_val + 1.4, f"+{diff:.1f}", ha="center", va="bottom", fontsize=5.6, color=TEAL, fontweight="bold")
+    ax.text(x + w / 2, g_val + 1.4, f"+{diff:.1f}", ha="center", va="bottom", fontsize=5.6, color=AMBER_EDGE, fontweight="bold")
 ax.set_xticks(xs)
 ax.set_xticklabels([m[0] for m in metrics], fontsize=6.4)
 ax.set_ylabel("Unseen-38 success (%)")
