@@ -19,8 +19,8 @@ R = json.loads((OUT / "results.json").read_text())
 
 SKY, RED, MINT = "#60C1E5", "#E00000", "#4ADD82"
 SKY_TXT, RED_TXT, MINT_TXT = "#228AB2", "#C80000", "#1E9E52"
-CREAM, AMBER = "#FFEEB3", "#FF9808"
-CREAM_EDGE, AMBER_EDGE = "#B8841E", "#C46500"
+CREAM, AMBER = "#FFF2A5", "#EE6200"
+CREAM_EDGE, AMBER_EDGE = "#B89A1C", "#B84B00"
 INK, GREY = "#182d3a", "#8a99a3"
 plt.rcParams.update({
     "font.family": "serif",
