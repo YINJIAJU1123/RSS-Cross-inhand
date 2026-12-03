@@ -74,7 +74,7 @@ ax.set_xticks([0, 1, 2, 3])
 ax.set_ylim(0, 100)
 ax.set_xlabel("Training transitions (billions)")
 ax.set_ylabel("Full-turn success (%)")
-ax.set_title(r"(a) OmniWhirl scaling ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
+ax.set_title(r"(a) Learning curves ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
 ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 random starts", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
 
