@@ -12,6 +12,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from matplotlib.lines import Line2D
 
 OUT = Path(__file__).resolve().parent
@@ -91,32 +92,43 @@ def unseen(r):
 
 
 hands = R["hands"]
-offsets = {"revo3": (0.5, -1.5), "leap": (-3.1, 0.6), "allegro": (-0.6, 1.3), "wuji": (0.55, 0.5), "shadow": (0.35, -2.7), "sharpa": (-3.2, 1.2)}
+# (dx, dy, ha, va) relative to each hand's OmniWhirl dot
+label_pos = {
+    "revo3": (0.6, -0.5, "left", "top"),
+    "leap": (-0.8, 0.2, "right", "center"),
+    "allegro": (-0.4, 1.15, "left", "bottom"),
+    "wuji": (0.0, 1.15, "center", "bottom"),
+    "shadow": (-0.25, 1.05, "center", "bottom"),
+    "sharpa": (0.7, 1.15, "right", "bottom"),
+}
 sx, sy, gx, gy = [], [], [], []
 for h in hands:
     s, g = ph["spec_10k"][h], ph["found_12k"][h]
     x0, y0, x1, y1 = seen(s), unseen(s), seen(g), unseen(g)
     sx.append(x0); sy.append(y0); gx.append(x1); gy.append(y1)
-    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.65, mutation_scale=6, shrinkA=2.2, shrinkB=2.4))
-    ax.plot(x0, y0, "o", ms=3.4, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
+    ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>", color=GREY, lw=0.65, mutation_scale=6, shrinkA=2.3, shrinkB=2.5), zorder=2)
+    ax.plot(x0, y0, "o", ms=3.3, mfc="white", mec=ORANGE, mew=0.9, zorder=3)
     ax.plot(x1, y1, "o", ms=3.4, color=TEAL, zorder=4)
-    dx, dy = offsets[h]
-    ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=6.0, color=INK)
+    dx, dy, ha, va = label_pos[h]
+    ax.text(x1 + dx, y1 + dy, NAMES[h], fontsize=5.9, color=INK, ha=ha, va=va)
 mx0, my0, mx1, my1 = sum(sx) / len(sx), sum(sy) / len(sy), sum(gx) / len(gx), sum(gy) / len(gy)
-ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.0, mutation_scale=7.5, shrinkA=3, shrinkB=3.4))
-ax.plot(mx0, my0, "*", ms=6.4, mfc="white", mec=ORANGE, mew=0.9, zorder=5)
-ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=6)
-ax.text(mx1 + 0.45, my1 - 1.2, "Mean", fontsize=6.0, color=INK, fontweight="bold")
+mean_arrow = ax.annotate("", xy=(mx1, my1), xytext=(mx0, my0), arrowprops=dict(arrowstyle="-|>", color=INK, lw=1.05, mutation_scale=7.5, shrinkA=3.2, shrinkB=3.6), zorder=5)
+mean_arrow.arrow_patch.set_path_effects([pe.Stroke(linewidth=2.2, foreground="white"), pe.Normal()])
+ax.plot(mx0, my0, "*", ms=6.2, mfc="white", mec=ORANGE, mew=0.9, zorder=6, path_effects=[pe.Stroke(linewidth=1.8, foreground="white"), pe.Normal()])
+ax.plot(mx1, my1, "*", ms=6.4, color=TEAL, zorder=7, path_effects=[pe.Stroke(linewidth=1.6, foreground="white"), pe.Normal()])
+ax.text(mx1 + 0.75, my1 - 0.85, "Mean", fontsize=6.0, color=INK, fontweight="bold")
 ax.set_xlabel("Seen-30 3-axis full turn (%)")
 ax.set_ylabel("Unseen-38 3-axis full turn (%)")
 ax.set_title(r"(b) Specialist $\rightarrow$ OmniWhirl", loc="left", pad=3)
-ax.set_xlim(73.5, 93.2)
-ax.set_ylim(33.5, 61.5)
+ax.set_xlim(73.5, 93.4)
+ax.set_ylim(33.5, 63.0)
 ax.grid(lw=0.35, color="#dfe6ea")
 ax.text(0.97, 0.04, r"$\nearrow$ Better on both", transform=ax.transAxes, ha="right", va="bottom", fontsize=5.5, color=TEAL, style="italic")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.6, label="Single-hand specialist"),
-                   Line2D([], [], marker="o", ls="", color=TEAL, ms=3.6, label="OmniWhirl (ours)")],
-          loc="upper left", frameon=False, borderaxespad=0.1, handletextpad=0.25, fontsize=5.8)
+ax.legend(handles=[
+    Line2D([], [], marker="o", ls="", mfc="white", mec=ORANGE, mew=0.9, ms=3.5, label="Single-hand specialist"),
+    Line2D([], [], marker="o", ls="", color=TEAL, ms=3.5, label="OmniWhirl (ours)"),
+    Line2D([], [], marker="*", ls="-", color=INK, lw=0.95, mfc=INK, mec=INK, ms=4.8, label="Six-hand mean"),
+], loc="upper left", frameon=False, borderaxespad=0.1, handlelength=1.4, handletextpad=0.35, labelspacing=0.28, fontsize=5.6)
 
 # ---------------- (c) Unseen-38 gains by task ----------------
 ax = axes[2]

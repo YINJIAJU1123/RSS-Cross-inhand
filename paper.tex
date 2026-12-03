@@ -124,7 +124,7 @@ which vanishes for every rotation $R_t=\rot(a,\theta)R_0$ ($\lambda_c=1.8$ for $
 Entropy and KL terms are scaled by $\bar{M}/M_h$ so high-DoF hands do not dominate updates.
 
 \subsection{Distillation for Real-World Deployment}\label{sec:distill}
-For RGB deployment with ViserDex~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and differentiable decoder:
+For RGB deployment with ViserDex pose tracking~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged signals (velocities, contacts, surface distances, object ID, pose history)~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames ($0.8$\,s) of proprioception with an auxiliary contact head $\hat{\kappa}_t$, reusing the teacher's FiLM, attention, and differentiable decoder:
 \begin{equation}
 \begin{aligned}
  \mathcal{L}_{\mathrm{stu}} = \mathbb{E}_{\pi_\phi}\!\Big[&
@@ -215,7 +215,7 @@ Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
 \begin{figure*}[t]
 \centering\includegraphics[width=0.95\textwidth]{figures/results-outlined.pdf}
 \vspace{-2pt}
-\caption{\textbf{Scaling and specialist comparison.} (a) Six-hand mean full-turn success of \ours{} on Seen-30 (solid) and Unseen-38 (dashed). (b) Specialist $\rightarrow$ \ours{} per hand (right: higher Seen-30, up: higher Unseen-38): five of six improve on Seen-30 and four on Unseen-38, shifting the mean up-right from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 success by task: \ours{} beats the six specialists on every metric.}\label{fig:results}
+\caption{\textbf{Scaling and specialist comparison.} (a) Six-hand mean full-turn success of \ours{} on Seen-30 (solid) and Unseen-38 (dashed). (b) Specialist $\rightarrow$ \ours{} per hand (right: higher Seen-30, up: higher Unseen-38): five of six improve on Seen-30 and four on Unseen-38, shifting the mean (stars) up-right from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 success by task: \ours{} beats the six specialists on every metric.}\label{fig:results}
 \vspace{-4pt}
 \end{figure*}
 
@@ -308,7 +308,7 @@ Removing any single mechanism under a matched single-GPU budget hurts (Table~\re
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Student without privileged state} (six-hand mean FT in \%. ViserDex adds latency, drift, occlusion holds, and calibration bias).}
+\caption{\textbf{Student without privileged state} (six-hand mean FT in \%. Noisy pose adds latency, drift, occlusion holds, and calibration bias).}
 \label{tab:student}
 \scriptsize
 \setlength{\tabcolsep}{2.05pt}
@@ -322,7 +322,7 @@ $6\times$ specialists (priv.) & 87.9 & 83.9 & 77.8 & 83.2 & \best{11.3} & 49.6 &
 \ours{} teacher (priv.) & \best{91.4} & \best{85.3} & 76.9 & \best{84.5} & 10.4 & \best{55.0} & 35.2 & 47.7 \\
 \midrule
 \ours{} student (clean) & 84.6 & 77.7 & \best{83.5} & 81.9 & \phantom{0}8.7 & 49.0 & \best{49.5} & \best{48.5} \\
-\ours{} student (ViserDex) & 81.3 & 72.4 & 79.7 & 77.8 & \phantom{0}7.0 & 41.2 & 45.5 & 42.8 \\
+\ours{} student (noisy pose) & 81.3 & 72.4 & 79.7 & 77.8 & \phantom{0}7.0 & 41.2 & 45.5 & 42.8 \\
 \bottomrule
 \end{tabular}
 \vspace{0pt}
@@ -347,7 +347,7 @@ Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & 3-Ax & Chain \\
 \end{table}
 
 \subsection{Distillation and Real-World Deployment}\label{sec:student}
-Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under ViserDex noise, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with ViserDex~\citep{viserdex} (Fig.~\ref{fig:qual}, bottom), the student completes both continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Over 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30, showing positive transfer on real hands.
+Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns ($81.9$ vs.\ $84.5\%$) and exceeds teacher yaw ($83.5$ vs.\ $76.9\%$ seen, $49.5$ vs.\ $35.2\%$ unseen) since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under noisy pose, it still reaches $77.8\%$ seen ($92\%$ of teacher) and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), the student completes both continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Over 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command: 3-axis full turns rise from $62.2$ to $73.3\%$ (LEAP) and $64.4$ to $80.0\%$ (Revo3), and chains from $15$ to $20$ and $16$ to $22$ of 30, showing positive transfer on real hands.
 
 \section{Limitations and Conclusion}
 \para{Limitations.} Our current setup uses a fixed, tilted wrist with one rotation direction per axis, leaving active wrist motion and bi-directional spins as natural extensions. While simulation covers six hands and 38 unseen objects, physical tests currently use two hands and one object, and expanding real-world evaluation to diverse objects remains future work. \para{Conclusion.} Aligning observations, actions, and values at the object lets one compact policy manipulate objects in-hand across six hands. Crucially, cross-hand training yields positive transfer, reducing single-hand overfitting to outperform specialists on unseen objects and real hands.
