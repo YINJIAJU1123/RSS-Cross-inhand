@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the results strip (Fig. 4) from results.json.
 
-(a) OmniWhirl scaling across all three rotation axes (-X, -Y, +Z) on seen and unseen shapes,
+(a) OmniWhirl scaling across all three rotation axes (X, Y, Z) on seen and unseen shapes,
 (b) Single-hand specialist -> OmniWhirl shift per hand on Seen-30 vs. Unseen-38,
 (c) Unseen-38 success by task (Single-hand specialists vs. OmniWhirl).
 """
@@ -47,16 +47,16 @@ NAMES = {"revo3": "Revo3", "leap": "LEAP", "allegro": "Allegro", "wuji": "Wuji",
 
 fig, axes = plt.subplots(1, 3, figsize=(7.16, 1.94), gridspec_kw={"width_ratios": [1.26, 1.0, 1.0], "wspace": 0.40})
 
-# ---------------- (a) scaling across -X, -Y, +Z ----------------
+# ---------------- (a) scaling across X, Y, Z ----------------
 ax = axes[0]
 pts = R["scaling"]
 series = [
-    ("s30_x", r"Seen $-X$", SKY, SKY_TXT, "-"),
-    ("s30_y", r"Seen $-Y$", RED, RED_TXT, "-"),
-    ("s30_z", r"Seen $+Z$", MINT, MINT_TXT, "-"),
-    ("u38_x", r"Unseen $-X$", SKY, SKY_TXT, "--"),
-    ("u38_y", r"Unseen $-Y$", RED, RED_TXT, "--"),
-    ("u38_z", r"Unseen $+Z$", MINT, MINT_TXT, "--"),
+    ("s30_x", r"Seen $X$", SKY, SKY_TXT, "-"),
+    ("s30_y", r"Seen $Y$", RED, RED_TXT, "-"),
+    ("s30_z", r"Seen $Z$", MINT, MINT_TXT, "-"),
+    ("u38_x", r"Unseen $X$", SKY, SKY_TXT, "--"),
+    ("u38_y", r"Unseen $Y$", RED, RED_TXT, "--"),
+    ("u38_z", r"Unseen $Z$", MINT, MINT_TXT, "--"),
 ]
 for key, lab, col, _, ls in series:
     xy = [(p["transitions_B"], p[key], p["repeats"]) for p in pts if key in p]
@@ -74,7 +74,7 @@ ax.set_xticks([0, 1, 2, 3])
 ax.set_ylim(0, 100)
 ax.set_xlabel("Training transitions (billions)")
 ax.set_ylabel("Full-turn success (%)")
-ax.set_title(r"(a) Learning curves ($-X$, $-Y$, $+Z$)", loc="left", pad=3)
+ax.set_title(r"(a) Learning curves ($X$, $Y$, $Z$)", loc="left", pad=3)
 ax.grid(axis="y", lw=0.35, color="#dfe6ea")
 ax.text(0.97, 0.04, "solid: Seen-30   dashed: Unseen-38\nfilled / hollow: 50 / 10 random starts", transform=ax.transAxes, va="bottom", ha="right", fontsize=5.2, color=GREY)
 
@@ -134,9 +134,9 @@ ax.legend(handles=[
 ax = axes[2]
 ms, mg = R["macro"]["spec_10k"], R["macro"]["found_12k"]
 metrics = [
-    (r"$-X$" "\nFT", ms["u38_axis_x_360"], mg["u38_axis_x_360"]),
-    (r"$-Y$" "\nFT", ms["u38_axis_y_360"], mg["u38_axis_y_360"]),
-    (r"$+Z$" "\nFT", ms["u38_world_z_360"], mg["u38_world_z_360"]),
+    (r"$X$" "\nFT", ms["u38_axis_x_360"], mg["u38_axis_x_360"]),
+    (r"$Y$" "\nFT", ms["u38_axis_y_360"], mg["u38_axis_y_360"]),
+    (r"$Z$" "\nFT", ms["u38_world_z_360"], mg["u38_world_z_360"]),
     (r"$90^\circ$" "\nturn",
      (ms["u38_axis_x_90"] + ms["u38_axis_y_90"] + ms["u38_world_z_90"]) / 3,
      (mg["u38_axis_x_90"] + mg["u38_axis_y_90"] + mg["u38_world_z_90"]) / 3),
