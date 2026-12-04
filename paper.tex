@@ -177,11 +177,11 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \end{figure}
 \para{Multi-hand mastery.} One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) masters all four commands on six hands, hitting $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw full turns, $93.2\%$ $SO(3)$ reach at $10.4$ goals per episode, and $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest at $57.5\%$ on \textit{Allegro}, which rolls rather than spreads its finger bases. Evaluating saved checkpoints offline across training (Fig.~\ref{fig:results}a), seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing.
 
-\para{Zero-shot generalization.} Surface point clouds and gait history alone suffice to sense object geometry and contact (Table~\ref{tab:gen}): masking out the object ID shifts full-turn rates by at most $0.4$ points. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. To test untrained axes, we command a fixed diagonal palm-frame axis with $22.5^\circ$ waypoints about it on Seen-30: full-turn success stays at $73.7$--$87.3\%$ for axes $45^\circ$--$55^\circ$ from the nearest trained one. It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
+\para{Zero-shot generalization.} Surface point clouds and gait history alone suffice to sense object geometry and contact (Table~\ref{tab:gen}): masking out the object ID shifts full-turn rates by at most $0.4$ points. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. To test untrained axes, we command rotation with $22.5^\circ$ waypoints about four palm-frame diagonals never seen in training (Table~\ref{tab:gen}, bottom): the plane diagonals $XY$, $XZ$, and $YZ$ each bisect two trained axes, $45^\circ$ from both, and the body diagonal $XYZ$ lies $55^\circ$ from all three. Full-turn success stays at $73.7$--$87.3\%$, so the policy blends trained rotations into new axes rather than memorizing three fixed motions. It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Zero-shot generalization} (six-hand mean). Oblique axes are untrained palm-frame diagonals of the named axes, evaluated on Seen-30.}
+\caption{\textbf{Zero-shot generalization} (six-hand mean). Bottom: rotation about palm-frame diagonals never commanded in training, on Seen-30. A plane diagonal such as $XY$ bisects two trained axes; the body diagonal $XYZ$ mixes all three.}
 \label{tab:gen}
 \footnotesize
 \setlength{\tabcolsep}{2.9pt}
@@ -201,10 +201,12 @@ Unseen-38, all scans & 55.0\% & 52.8\% & 35.2\% & 4.8 \\
 \setlength{\tabcolsep}{3.6pt}
 \begin{tabular}{l c c c c}
 \toprule
-Untrained oblique axis & $XY$ & $XZ$ & $XYZ$ & $YZ$ \\
-Angle to nearest trained axis & $45^\circ$ & $45^\circ$ & $55^\circ$ & $45^\circ$ \\
+& \multicolumn{3}{c}{Plane diagonal} & Body diag. \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}
+Untrained rotation axis & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
+Angle to each trained axis it mixes & $45^\circ$ & $45^\circ$ & $45^\circ$ & $55^\circ$ \\
 \midrule
-Full-turn success & 87.3\% & 86.2\% & 75.9\% & 73.7\% \\
+Full-turn success & 87.3\% & 86.2\% & 73.7\% & 75.9\% \\
 \bottomrule
 \end{tabular}
 \vspace{0pt}
