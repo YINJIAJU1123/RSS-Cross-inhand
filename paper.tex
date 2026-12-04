@@ -74,9 +74,9 @@ We introduce \ours{}, a foundation policy for multi-axis in-hand manipulation ac
 \ours{} is a single goal-conditioned policy $\pi_\theta(u_t\,|\,o_t,h)$ that maps observation $o_t$ to motor targets $u_t$ and rotates or reorients an in-hand object across a suite of robot hands $h\in\mathcal{H}$.
 
 \subsection{Problem Formulation}\label{sec:task}
-Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,5\}$ and $M_h$ actuators in a canonical $S{=}25$-slot space with binary mask $m_h\in\{0,1\}^S$ ($\|m_h\|_1=M_h$). Hands hold a fixed, slightly tilted wrist with cupped fingers, forming a palm-up \emph{cradle} that supports the object at rest. At reset we sample a command $c\in\mathcal{C}=\{X,Y,Z,SO(3)\}$ with probabilities $(0.2,0.2,0.3,0.3)$. Axis commands $a\in\{X,Y,Z\}$, each spun in one fixed direction, advance along an orbit anchored to initial pose $R_0\in SO(3)$ so errors never accumulate across $22.5^\circ$ steps, gated by the geodesic error between object orientation $R_t$ and target $R^\star$:
+Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,5\}$ and $M_h$ actuators in a canonical $S{=}25$-slot space with binary mask $m_h\in\{0,1\}^S$ ($\|m_h\|_1=M_h$). Hands hold a fixed, slightly tilted wrist with cupped fingers, forming a palm-up \emph{cradle} that supports the object at rest. At reset we sample a command $c\in\mathcal{C}=\{X,Y,Z,SO(3)\}$ with probabilities $(0.2,0.2,0.3,0.3)$. Axis commands $a\in\{X,Y,Z\}$, each spun in one fixed direction, advance in fixed angular steps $\Delta\theta$ along an orbit anchored to initial pose $R_0\in SO(3)$ so errors never accumulate, gated by the geodesic error between object orientation $R_t$ and target $R^\star$:
 \begin{align}
- R_k^\star &= \rot(a,\,k\pi/8)\,R_0,\qquad k=1,2,\ldots, \label{eq:goal}\\
+ R_k^\star &= \rot(a,\,k\Delta\theta)\,R_0,\qquad k=1,2,\ldots, \label{eq:goal}\\
  d_{\mathrm{geo}}(R_t,R^\star) &= \arccos\!\Big(\tfrac{1}{2}\big(\operatorname{tr}(R_t^\top R^\star)-1\big)\Big) \le \varepsilon_c, \label{eq:geo}
 \end{align}
 where $\rot(a,\theta)$ rotates by $\theta$ about $a$, with $\varepsilon_c=11^\circ$ for $X/Y$, $5^\circ$ for $Z$, and $0.2$\,rad for $SO(3)$, where targets resample on arrival.
@@ -131,7 +131,7 @@ For RGB deployment with ViserDex pose tracking~\citep{viserdex}, we distill the 
 \end{aligned}
 \label{eq:distill}
 \end{equation}
-In axis modes the student takes no goal pose and queries the teacher with Markovian $+22.5^\circ$ lookahead $\tilde{R}_t^\star=\rot(a,\pi/8)R_t$. Mesh points follow a noisy pose stream with $33$--$100$\,ms latency, drift, $3$--$7$-step occlusions, and $\pm7$\,mm/$\pm3^\circ$ bias.
+In axis modes the student takes no goal pose and queries the teacher with a Markovian lookahead $\tilde{R}_t^\star=\rot(a,\Delta\theta)R_t$. Mesh points follow a noisy pose stream with $33$--$100$\,ms latency, drift, $3$--$7$-step occlusions, and $\pm7$\,mm/$\pm3^\circ$ bias.
 
 \begin{table*}[t]
 \centering
@@ -166,7 +166,7 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft}, called \emph{Seen-30}, and test zero-shot transfer on 38 unseen YCB objects, \emph{Unseen-38}. All policies train in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes on a single H100 GPU.
 
-\para{Protocol and metrics.} We evaluate every policy deterministically over 50 random initializations per hand, object, and command, with object identity masked and drops counted as failures. For axis rotation, \textbf{90$^\circ$} and \textbf{FT} (full turn) are the rates of reaching $90^\circ$ and $360^\circ$ of net rotation about the commanded axis within $10$\,s; columns labeled only $X$, $Y$, or $Z$ report FT. \textbf{WP} counts the $22.5^\circ$ orbit waypoints reached, separating clean rotation from tumbling. For $SO(3)$ reorientation, \textbf{Succ.} is the success rate of reaching a random goal within $10^\circ$, and \textbf{Goals/10\,s} counts goals reached per episode, with a new goal sampled on each arrival. \textbf{Drop} is the drop rate averaged over commands. \textbf{Chain} is a reset-free $15$\,s sequence: rotate $90^\circ$ about $Z$, then $90^\circ$ about $X$ or $Y$, then reach a goal $30^\circ$ away and hold it within $18^\circ$ for $1$\,s, averaged over both variants.
+\para{Protocol and metrics.} We evaluate every policy deterministically over 50 random initializations per hand, object, and command, with object identity masked and drops counted as failures. For axis rotation, \textbf{90$^\circ$} and \textbf{FT} (full turn) are the rates of reaching $90^\circ$ and $360^\circ$ of net rotation about the commanded axis within $10$\,s; columns labeled only $X$, $Y$, or $Z$ report FT. \textbf{WP} counts the orbit waypoints reached, separating clean rotation from tumbling. For $SO(3)$ reorientation, \textbf{Succ.} is the success rate of reaching a random goal within $10^\circ$, and \textbf{Goals/10\,s} counts goals reached per episode, with a new goal sampled on each arrival. \textbf{Drop} is the drop rate averaged over commands. \textbf{Chain} is a reset-free $15$\,s sequence: rotate $90^\circ$ about $Z$, then $90^\circ$ about $X$ or $Y$, then reach a goal $30^\circ$ away and hold it within $18^\circ$ for $1$\,s, averaged over both variants.
 
 \subsection{Multi-Hand Mastery and Generalization (Q1, Q2)}\label{sec:mastery}
 \begin{figure}[t]
