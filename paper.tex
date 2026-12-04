@@ -172,9 +172,9 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \renewcommand{\arraystretch}{1.04}
 \begin{tabular}{l c c c c | c c c c}
 \toprule
-& & & & & \multicolumn{4}{c}{Untrained axes (FT)} \\
-\cmidrule(lr){6-9}
-Evaluation set & $X$ FT & $Y$ FT & $Z$ FT & Goals/10\,s & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
+\multirow{2}{*}{Evaluation set} & \multicolumn{4}{c|}{Trained commands} & \multicolumn{4}{c}{Untrained oblique axes (FT)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+& $X$ FT & $Y$ FT & $Z$ FT & Goals/10\,s & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
 \midrule
 Seen-30 & 91.4\% & 85.3\% & 76.9\% & 10.4 & 87.3\% & 86.2\% & 73.7\% & 75.9\% \\
 Unseen-38 & 55.0\% & 52.8\% & 35.2\% & \phantom{0}4.8 & 52.3\% & 47.7\% & 33.3\% & 36.7\% \\
@@ -342,11 +342,10 @@ Hand & Policy & $X$ FT & $Y$ FT & $Z$ FT & Chain \\
 \subsection{Distillation and Real-World Deployment}\label{sec:student}
 To answer \textbf{Q6}, we evaluate the distilled student under the noisy pose stream of Sec.~\ref{sec:distill} (Table~\ref{tab:student}): it reaches $81.3$, $72.4$, and $79.7\%$ roll, pitch, and yaw full turns on Seen-30 and beats the teacher on yaw for seen ($79.7$ vs.\ $76.9\%$) and unseen objects ($45.5$ vs.\ $35.2\%$), since its Markovian lookahead never stalls on missed waypoints. Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), it beats distilled specialists on every command (Table~\ref{tab:real}), raising total full turns from $56$ to $66$ of $90$ on LEAP and from $58$ to $72$ on Revo3.
 
-\section{Conclusion}
+\section{Conclusion and Future Work}
 Aligning observations, actions, and values at the object lets one policy manipulate objects across six diverse hands, with cross-hand transfer that beats specialists on unseen objects and real hands. In future work, we plan to test everyday objects on real hands, transfer to unseen hand morphologies, and add reverse spins and wrist motion.
 
 \clearpage
-\balance
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
