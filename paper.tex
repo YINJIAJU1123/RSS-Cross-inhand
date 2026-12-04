@@ -74,7 +74,7 @@ We introduce \ours{}, a foundation policy for multi-axis in-hand manipulation ac
 \ours{} is a single goal-conditioned policy $\pi_\theta(u_t\,|\,o_t,h)$ that maps observation $o_t$ to motor targets $u_t$ and rotates or reorients an in-hand object across a suite of robot hands $h\in\mathcal{H}$.
 
 \subsection{Problem Formulation}\label{sec:task}
-Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,5\}$ and $M_h$ actuators in a canonical $S{=}25$-slot space with binary mask $m_h\in\{0,1\}^S$ ($\|m_h\|_1=M_h$). Hands hold a fixed, slightly tilted wrist with cupped fingers, forming a palm-up \emph{cradle} that supports the object at rest. At reset we sample a command $c\in\mathcal{C}=\{-X,-Y,+Z,SO(3)\}$ with probabilities $(0.2,0.2,0.3,0.3)$. Axis commands $a\in\{-X,-Y,+Z\}$ advance along an orbit anchored to initial pose $R_0\in SO(3)$ so errors never accumulate across $22.5^\circ$ steps, gated by the geodesic error between orientation $R_t$ and target $R^\star$:
+Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,5\}$ and $M_h$ actuators in a canonical $S{=}25$-slot space with binary mask $m_h\in\{0,1\}^S$ ($\|m_h\|_1=M_h$). Hands hold a fixed, slightly tilted wrist with cupped fingers, forming a palm-up \emph{cradle} that supports the object at rest. At reset we sample a command $c\in\mathcal{C}=\{-X,-Y,+Z,SO(3)\}$ with probabilities $(0.2,0.2,0.3,0.3)$. Axis commands $a\in\{-X,-Y,+Z\}$ advance along an orbit anchored to initial pose $R_0\in SO(3)$ so errors never accumulate across $22.5^\circ$ steps, gated by the geodesic error between object orientation $R_t$ and target $R^\star$:
 \begin{align}
  R_k^\star &= \rot(a,\,k\pi/8)\,R_0,\qquad k=1,2,\ldots, \label{eq:goal}\\
  d_{\mathrm{geo}}(R_t,R^\star) &= \arccos\!\Big(\tfrac{1}{2}\big(\operatorname{tr}(R_t^\top R^\star)-1\big)\Big) \le \varepsilon_c, \label{eq:geo}
@@ -82,7 +82,7 @@ Each hand $h\in\mathcal{H}$ has active fingers $\mathcal{F}_h\subseteq\{1,\dots,
 where $\rot(a,\theta)$ rotates by $\theta$ about $a$, with $\varepsilon_c=11^\circ$ for $X/Y$, $5^\circ$ for $Z$, and $0.2$\,rad for $SO(3)$, where targets resample on arrival.
 
 \subsection{Object-Centric Observation}\label{sec:obs}
-Every quantity lives in the current hand's palm frame so a command induces identical object motion across hands. Let $(p_t^{\mathrm{obj}},R_t)\in\mathbb{R}^3\times SO(3)$ be the object pose and $\hat{\omega}_t=\omega_t/\|\omega_t\|_2$ the unit axis toward $R^\star$, where $\omega_t=\log^\vee(R^\star R_t^\top)\in\mathbb{R}^3$ is the Lie-algebra rotation error. For each of $N{=}64$ surface points $x_j$ and active fingertips $\{p_i^{\mathrm{tip}}\}_{i\in\mathcal{F}_h}$, let $\tilde{x}_j=R_t^\top(x_j-p_t^{\mathrm{obj}})$ and proximity $\eta_j=\clip(1-\min_{i\in\mathcal{F}_h}\|x_j-p_i^{\mathrm{tip}}\|_2/r_0,0,1)$ with $r_0=0.05$\,m. A PointNet~\citep{pointnet} $\psi_{\mathrm{pt}}$ pools these 10-D point features:
+Every quantity lives in the current hand's palm frame so a command induces identical object motion across hands. Let $p_t^{\mathrm{obj}}\in\mathbb{R}^3$ be the object position and $\hat{\omega}_t=\omega_t/\|\omega_t\|_2$ the unit axis toward $R^\star$, where $\omega_t=\log^\vee(R^\star R_t^\top)\in\mathbb{R}^3$ is the Lie-algebra rotation error. For each of $N{=}64$ surface points $x_j$ and active fingertips $\{p_i^{\mathrm{tip}}\}_{i\in\mathcal{F}_h}$, let object-frame points $\tilde{x}_j=R_t^\top(x_j-p_t^{\mathrm{obj}})$ and proximity $\eta_j=\clip(1-\min_{i\in\mathcal{F}_h}\|x_j-p_i^{\mathrm{tip}}\|_2/r_0,0,1)$ with $r_0=0.05$\,m. A PointNet~\citep{pointnet} $\psi_{\mathrm{pt}}$ pools these 10-D point features $f_j$ into an object embedding $\phi_{\mathrm{obj}}$:
 \begin{align}
  f_j &= \big[x_j,\,\tilde{x}_j,\,\hat{\omega}_t\times(x_j-p_t^{\mathrm{obj}}),\,\eta_j\big], \label{eq:ptfeat}\\
  \phi_{\mathrm{obj}} &= \Big[\max_{j=1,\dots,N}\psi_{\mathrm{pt}}(f_j),\,\tfrac{1}{N}\sum_{j=1}^{N}\psi_{\mathrm{pt}}(f_j)\Big]. \label{eq:pointnet}
@@ -90,12 +90,12 @@ Every quantity lives in the current hand's palm frame so a command induces ident
 Together with $\phi_{\mathrm{obj}}$, the 756-D observation pairs a 393-D state with a four-frame finite-difference history $H_t=[h_{t:t-3}\,\|\,\Delta h_{t:t-2}]$. The state includes padded joint and actuator signals, fingertip poses and contacts, 6D pose~\citep{rot6d}, command $g_t$, a 49-D object one-hot zeroed at test time, and an 8-D physical descriptor, while each 57-D history frame $h_t$ stores cradle-relative joints, actions, and pose to separate approaching from releasing fingers without recurrence. A masked running normalizer updates moments only on active slots so absent fingers stay zero.
 
 \subsection{Shared Policy and Action Decoder}\label{sec:act}
-The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ from Thumb to Little and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ encoding identity, palm width, active ratios, tendon flag, stiffness, effort limit, and tilt modulates each active finger $i\in\mathcal{F}_h$ via zero-initialized FiLM~\citep{film}, $\tilde{z}_i=(\mathbf{1}+\gamma(e_h))\odot z_i+\beta(e_h)$, before two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
+The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ from Thumb to Little and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ encoding identity, palm width, active ratios, tendon flag, stiffness, effort limit, and tilt modulates each active finger $i\in\mathcal{F}_h$ via zero-initialized FiLM~\citep{film} with scale $\gamma$ and shift $\beta$, $\tilde{z}_i=(\mathbf{1}+\gamma(e_h))\odot z_i+\beta(e_h)$, before two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
 \begin{equation}
  \mathrm{Attn}_h(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}}+\mathcal{M}_h\Big)V,
  \label{eq:attn}
 \end{equation}
-where $Q,K,V$ are projections of $Z$ with key width $d_k$, and $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$ and $-\infty$ otherwise. Each slot $s$ maps to one of 42 functional motor roles $r(h,s)$, comprising 30 shared roles for flexion, spread, finger roll, coupled tendons, and palm arch plus 12 thumb-specific roles, through a differentiable $\tanh$ decoder that outputs the action mean $\mu_{h,s}$ around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
+where $Q,K,V$ project the tokens $Z$ with key width $d_k$, and $(\mathcal{M}_h)_{pq}=0$ for $q\in\{0\}\cup\mathcal{F}_h$ and $-\infty$ otherwise. Each slot $s$ maps to one of 42 functional motor roles $r(h,s)$, comprising 30 shared roles for flexion, spread, finger roll, coupled tendons, and palm arch plus 12 thumb-specific roles, through a differentiable $\tanh$ decoder that outputs the action mean $\mu_{h,s}$ around hand $h$'s cradle target $u_{h,s}^{\mathrm{cradle}}$:
 \begin{equation}
 \begin{aligned}
  \mu_{h,s} &= b\tanh\!\big(\atanh(u_{h,s}^{\mathrm{cradle}}/b)+g_{h,s}\delta_{h,s}\big)m_{h,s}, \\
@@ -106,23 +106,23 @@ where $Q,K,V$ are projections of $Z$ with key width $d_k$, and $(\mathcal{M}_h)_
 with bound $b=1.15$, span gain $g_{h,s}=\clip(1.75/\bar{\sigma}_{h,s},0.55,1)$ from joint span $\bar{\sigma}_{h,s}$ in radians, shared role offset $\Delta^{\mathrm{role}}_{r(h,s)}$, and attended per-finger residual $\Delta^{\mathrm{digit}}_{h,s}$. Zero residual $\delta_{h,s}=0$ holds the cradle for stable exploration, while $\tanh$ keeps gradients smooth near joint limits.
 
 \subsection{Reward Design and Multi-Head Critic}\label{sec:value}
-Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and pitch. We instead attach the commanded axis to the object at reset and penalize only off-axis wobble,
+Standard uprightness penalties oppose the $180^\circ$ flips needed for roll and pitch. We instead attach the commanded axis to the object at reset and penalize only off-axis wobble with a tilt cost,
 \begin{equation}
  C_{\mathrm{tilt}}(R_t)=\lambda_c\big(1-a^\top R_t\,a_0\big),\qquad a_0=R_0^\top a,
  \label{eq:tilt}
 \end{equation}
 which vanishes for every rotation $R_t=\rot(a,\theta)R_0$, with $\lambda_c=1.8$ for $X/Y$, $2.6$ for $Z$, and $0$ for $SO(3)$. The reward adds geodesic progress, spin about $a$, waypoint bonuses, cradle regularization, contact proximity, smoothness, and drop penalties.
 
-\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses nonlinear multi-value heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes each pair's GAE advantage $A_t^{(h,c)}$ by its running mean $\mu_{h,c}$ and standard deviation $\sigma_{h,c}$ while masking absent actuators in the per-slot log-likelihood $\log\pi_{\theta,s}$:
+\para{Multi-head critic and actuator-normalized PPO.} With one value head, high-return pairs such as \textit{Sharpa} roll dominate the advantage scale and starve hard pairs such as \textit{Shadow} yaw. Our asymmetric critic~\citep{asymac} uses nonlinear multi-value heads $V_\psi^{(h,c)}$, one per $(h,c)\in\mathcal{H}\times\mathcal{C}$, and PPO~\citep{ppo} normalizes each pair's GAE advantage $A_t^{(h,c)}$ by its running mean $\mu^{A}_{h,c}$ and standard deviation $\sigma^{A}_{h,c}$ while masking absent actuators in the per-slot log-likelihood $\log\pi_{\theta,s}$:
 \begin{equation}
- \hat{A}_t^{(h,c)} = \frac{A_t^{(h,c)}-\mu_{h,c}}{\sigma_{h,c}+\varepsilon},\qquad
+ \hat{A}_t^{(h,c)} = \frac{A_t^{(h,c)}-\mu^{A}_{h,c}}{\sigma^{A}_{h,c}+\varepsilon},\qquad
  \log\pi_\theta = \sum_{s=1}^{S} m_{h,s}\log\pi_{\theta,s}.
  \label{eq:adv}
 \end{equation}
 Here $\varepsilon$ is a small constant, and entropy and KL terms are scaled by $\bar{M}/M_h$, with $\bar{M}$ the mean actuator count, so high-DoF hands do not dominate.
 
 \subsection{Distillation for Real-World Deployment}\label{sec:distill}
-For RGB deployment with ViserDex pose tracking~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged velocities, contacts, surface distances, object ID, or pose history~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames, or $0.8$\,s, of proprioception, reusing the teacher's FiLM, attention, and decoder, and matches its action mean $\mu_\phi$ to the teacher's $\mu_\theta$ while an auxiliary head $\hat{\kappa}_t$ predicts fingertip contacts $\kappa_t$ with weight $\lambda_{\mathrm{ct}}$:
+For RGB deployment with ViserDex pose tracking~\citep{viserdex}, we distill the teacher via online DAgger~\citep{dagger} into one six-hand student $\pi_\phi$ observing $\tilde{o}_t$ without privileged velocities, contacts, surface distances, object ID, or pose history~\citep{leeteacher}. A multi-scale TCN encodes $24$ frames, or $0.8$\,s, of proprioception, reusing the teacher's FiLM, attention, and decoder, and matches its action mean $\mu_\phi$ to the teacher's $\mu_\theta$ while an auxiliary head $\hat{\kappa}_t$ predicts fingertip contacts $\kappa_t$ via a $\lambda_{\mathrm{ct}}$-weighted contact loss $\mathcal{L}_{\mathrm{ct}}$ in the student loss:
 \begin{equation}
 \begin{aligned}
  \mathcal{L}_{\mathrm{stu}} = \mathbb{E}_{\pi_\phi}\!\Big[&
@@ -161,7 +161,7 @@ Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 &
 \end{table*}
 
 \section{Experiments}
-We design the experiments to answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does cross-hand training let hands learn from one another and outperform single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which design components matter most? \textbf{Q6:} Can it deploy on real hands?
+Our experiments answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does cross-hand training let hands learn from one another and outperform single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which design components matter most? \textbf{Q6:} Can it deploy on real hands?
 
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft}, called \emph{Seen-30}, and test zero-shot transfer on 38 unseen YCB objects, \emph{Unseen-38}. All policies train in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes on a single H100 GPU.
