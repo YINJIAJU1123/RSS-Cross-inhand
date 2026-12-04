@@ -189,13 +189,15 @@ Unseen-38 & 55.0\% & 52.8\% & 35.2\% & \phantom{0}4.8 & 52.3\% & 47.7\% & 33.3\%
 \para{Protocol and metrics.} We evaluate every policy deterministically over 50 random initializations per hand, object, and command, with object identity masked and drops counted as failures. For axis rotation, \textbf{90$^\circ$} and \textbf{FT} (full turn) are the rates of reaching $90^\circ$ and $360^\circ$ of net rotation about the commanded axis within $10$\,s; columns labeled only $X$, $Y$, or $Z$ report FT. \textbf{WP} counts the sequential waypoints reached along the commanded axis (ensuring steady rotation about that axis rather than tumbling). For $SO(3)$ reorientation, \textbf{Succ.} is the success rate of reaching a random goal within $10^\circ$, and \textbf{Goals/10\,s} counts goals reached per episode, with a new goal sampled on each arrival. \textbf{Drop} is the drop rate averaged over commands. \textbf{Chain} is a reset-free $15$\,s sequence: rotate $90^\circ$ about $Z$, then $90^\circ$ about $X$ or $Y$, then reach a goal $30^\circ$ away and hold it within $18^\circ$ for $1$\,s, averaged over both variants.
 
 \subsection{Multi-Hand Mastery and Generalization}\label{sec:mastery}
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{figures/fig2-demo-outlined.pdf}
-\vspace{1pt}
-\caption{\textbf{Qualitative rollouts in simulation and on physical hands.} Top: deterministic rollouts of \ours{} across all six simulated hands on axis rotation (\textit{Allegro} roll, \textit{Shadow} pitch, \textit{LEAP} yaw) and $SO(3)$ reorientation (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}, goal shown at right). Bottom: zero-shot real-world deployment of the single distilled student on physical \textit{Revo3} and \textit{LEAP} hands for $Z$ rotation and $SO(3)$ reorientation with a rubber duck, goal shown at right.}\label{fig:qual}
-\vspace{-3pt}
-\end{figure}
 \para{Multi-hand mastery.} To answer \textbf{Q1}, we evaluate \ours{} across all six hands and four commands (Table~\ref{tab:main}, Fig.~\ref{fig:qual}): one policy achieves $91.4$, $85.3$, and $76.9\%$ roll, pitch, and yaw full turns, $10.4$ $SO(3)$ goals per episode, and $3.7\%$ drops. Yaw is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. Across training (Fig.~\ref{fig:results}a), seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing.
+
+\begin{figure}[t]
+\vspace*{7pt}
+\centering\includegraphics[width=\columnwidth]{figures/fig2-demo-outlined.pdf}\par
+\vspace{-4pt}
+\caption{\textbf{Qualitative rollouts in simulation and on physical hands.} Top: deterministic rollouts of \ours{} across all six simulated hands on axis rotation (\textit{Allegro} roll, \textit{Shadow} pitch, \textit{LEAP} yaw) and $SO(3)$ reorientation (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}, goal shown at right). Bottom: zero-shot real-world deployment of the single distilled student on physical \textit{Revo3} and \textit{LEAP} hands for $Z$ rotation and $SO(3)$ reorientation with a rubber duck, goal shown at right.}\label{fig:qual}
+\vspace{-2pt}
+\end{figure}
 
 \para{Zero-shot generalization.} To answer \textbf{Q2}, we first verify that masking object identity shifts full-turn rates by at most $0.4$ points, showing that point clouds and gait history suffice to sense geometry and contact. On Unseen-38 (Table~\ref{tab:gen}), \ours{} completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns, and it chains commands in $83.4\%$ of seen and $40.7\%$ of unseen episodes. About palm-frame diagonals never commanded in training, $45^\circ$--$55^\circ$ from the nearest trained axis (Table~\ref{tab:gen}, right), full-turn success stays at $73.7$--$87.3\%$ on Seen-30 and $33.3$--$52.3\%$ on Unseen-38, so the policy blends trained rotations rather than memorizing three fixed motions.
 
