@@ -135,25 +135,26 @@ In axis modes the student takes no goal pose and queries the teacher with Markov
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Multi-hand mastery.} \ours{} evaluated across 50 random starts per hand, object, and command with object identity masked. Chain averages the $-X$ and $-Y$ variants, and WP and Goals are counts per episode.}
+\caption{\textbf{Multi-hand mastery.} \ours{} evaluated across 50 random starts per hand, object, and command with object identity masked. Rates are in \%; WP (orbit waypoints) and Goals ($SO(3)$ goals reached) are counts per $10$\,s episode. Chain averages the $-X$ and $-Y$ variants.}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{3.05pt}
+\setlength{\tabcolsep}{3.3pt}
 \renewcommand{\arraystretch}{1.03}
-\begin{tabular}{l c c | c c c c c c c c c c c c | c c c c}
+\begin{tabular}{l c c | c c c c c c c c c c c | c c c c}
 \toprule
-& & & \multicolumn{2}{c}{$-X$ roll} & \multicolumn{2}{c}{$-Y$ pitch} & \multicolumn{3}{c}{$+Z$ yaw} & \multicolumn{3}{c}{$SO(3)$ reorientation} & & & \multicolumn{4}{c}{Unseen-38 YCB scans} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){16-19}
-Hand & Digits/Act. & Palm & $90^\circ$ & FT & $90^\circ$ & FT & $90^\circ$ & FT & WP & Hit & Hold & Goals & Chain & Drop$\downarrow$ & $-X$ & $-Y$ & $+Z$ & Chain \\
+& & & \multicolumn{2}{c}{$-X$ roll} & \multicolumn{2}{c}{$-Y$ pitch} & \multicolumn{3}{c}{$+Z$ yaw} & \multicolumn{2}{c}{$SO(3)$ reorient.} & & & \multicolumn{4}{c}{Unseen-38 YCB scans (FT)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}\cmidrule(lr){15-18}
+Hand & Digits/Act. & Palm & $90^\circ$ & FT & $90^\circ$ & FT & $90^\circ$ & FT & WP & Hit & Goals & Chain & Drop$\downarrow$ & $-X$ & $-Y$ & $+Z$ & Chain \\
+& & & \% & \% & \% & \% & \% & \% & \# & \% & \# & \% & \% & \% & \% & \% & \% \\
 \midrule
-Revo3   & 5 / 21 & 106\,mm & 91.9 & 86.8 & 94.9 & 81.1 & 95.3 & 86.1 & 55.1 & 92.3 & 71.3 & 11.5 & 87.5 & 5.0 & 39.7 & 40.1 & 40.9 & 45.0 \\
-LEAP    & 4 / 16 & 126\,mm & 92.3 & 88.8 & 87.5 & 75.4 & 92.7 & 82.5 & 36.7 & 90.4 & 33.0 & \phantom{0}9.1 & 83.7 & 6.0 & 57.5 & 52.6 & 49.7 & 45.8 \\
-Allegro & 4 / 16 & 114\,mm & 97.0 & 90.4 & 94.7 & 76.1 & 92.5 & 57.5 & 32.8 & 91.1 & 40.1 & \phantom{0}9.2 & 76.5 & 4.4 & 54.6 & 45.4 & 16.0 & 36.3 \\
-Wuji    & 5 / 20 & \phantom{0}83\,mm & 97.5 & 94.3 & 93.2 & 86.3 & 95.3 & 74.9 & 44.1 & 94.4 & 10.6 & 11.5 & 76.9 & 3.1 & 61.4 & 58.4 & 35.6 & 25.8 \\
-Shadow  & 5 / 18$^\dagger$ & \phantom{0}84\,mm & 95.2 & 92.4 & 98.5 & 97.1 & 94.1 & 76.3 & 32.5 & 96.4 & 48.8 & 10.2 & 84.0 & 1.8 & 56.5 & 60.7 & 31.7 & 40.2 \\
-Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 & 37.5 & 94.7 & 31.0 & 11.0 & 91.6 & 2.2 & 60.5 & 59.6 & 37.0 & 51.3 \\
+Revo3   & 5 / 21 & 106\,mm & 91.9 & 86.8 & 94.9 & 81.1 & 95.3 & 86.1 & 55.1 & 92.3 & 11.5 & 87.5 & 5.0 & 39.7 & 40.1 & 40.9 & 45.0 \\
+LEAP    & 4 / 16 & 126\,mm & 92.3 & 88.8 & 87.5 & 75.4 & 92.7 & 82.5 & 36.7 & 90.4 & \phantom{0}9.1 & 83.7 & 6.0 & 57.5 & 52.6 & 49.7 & 45.8 \\
+Allegro & 4 / 16 & 114\,mm & 97.0 & 90.4 & 94.7 & 76.1 & 92.5 & 57.5 & 32.8 & 91.1 & \phantom{0}9.2 & 76.5 & 4.4 & 54.6 & 45.4 & 16.0 & 36.3 \\
+Wuji    & 5 / 20 & \phantom{0}83\,mm & 97.5 & 94.3 & 93.2 & 86.3 & 95.3 & 74.9 & 44.1 & 94.4 & 11.5 & 76.9 & 3.1 & 61.4 & 58.4 & 35.6 & 25.8 \\
+Shadow  & 5 / 18$^\dagger$ & \phantom{0}84\,mm & 95.2 & 92.4 & 98.5 & 97.1 & 94.1 & 76.3 & 32.5 & 96.4 & 10.2 & 84.0 & 1.8 & 56.5 & 60.7 & 31.7 & 40.2 \\
+Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3 & 95.5 & 96.9 & 95.6 & 97.3 & 84.1 & 37.5 & 94.7 & 11.0 & 91.6 & 2.2 & 60.5 & 59.6 & 37.0 & 51.3 \\
 \midrule
-\textbf{Mean} & & & \best{95.4} & \best{91.4} & \best{94.3} & \best{85.3} & \best{94.6} & \best{76.9} & \best{39.8} & \best{93.2} & \best{39.1} & \best{10.4} & \best{83.4} & \best{3.7} & \best{55.0} & \best{52.8} & \best{35.2} & \best{40.7} \\
+\textbf{Mean} & & & \best{95.4} & \best{91.4} & \best{94.3} & \best{85.3} & \best{94.6} & \best{76.9} & \best{39.8} & \best{93.2} & \best{10.4} & \best{83.4} & \best{3.7} & \best{55.0} & \best{52.8} & \best{35.2} & \best{40.7} \\
 \bottomrule
 \end{tabular}\\[1pt]
 {\scriptsize $^\dagger$\textit{Shadow} drives 22 joints with 18 actuators through four coupled PIP--DIP tendons.}
@@ -166,7 +167,7 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft}, called \emph{Seen-30}, and test zero-shot transfer on 38 unseen YCB objects, \emph{Unseen-38}. All policies train in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes on a single H100 GPU.
 
-\para{Protocol and metrics.} We evaluate every policy deterministically across 50 random initializations per hand, object, and command, masking object identity and counting drops as failures. Axis rotation reports $90^\circ$ and full $360^\circ$ turn rates (FT) within $10$\,s and mean waypoints reached (WP), separating clean rotation from tumbling. $SO(3)$ reorientation reports the $10^\circ$ reach rate (Hit), $1$\,s hold rate (Hold), and goals per episode (Goals). We also report drop rate (Drop) and reset-free command chaining (Chain): the mean over $+Z\,90^\circ\!\rightarrow\!-X\,90^\circ\!\rightarrow\!1$\,s hold and $+Z\,90^\circ\!\rightarrow\!-Y\,90^\circ\!\rightarrow\!1$\,s hold within $15^\circ$.
+\para{Protocol and metrics.} We evaluate every policy deterministically across 50 random initializations per hand, object, and command, masking object identity and counting drops as failures. For axis rotation, $90^\circ$ and FT are the rates of reaching $90^\circ$ and a full $360^\circ$ of net rotation about the commanded axis within $10$\,s, and WP counts the $22.5^\circ$ orbit waypoints reached, which separates clean rotation from tumbling. For $SO(3)$ reorientation, Hit is the rate of bringing the object within $10^\circ$ of a random goal, and Goals counts how many successive goals are reached in $10$\,s, with a new goal sampled on each arrival. Drop is the drop rate averaged over commands. Chain is a reset-free $15$\,s sequence that switches commands online: rotate $90^\circ$ about $+Z$, then $90^\circ$ about $-X$ or $-Y$, then reach a goal $30^\circ$ away and hold it within $18^\circ$ for $1$\,s; we average the two variants.
 
 \subsection{Multi-Hand Mastery and Generalization}\label{sec:mastery}
 \begin{figure}[t]
@@ -175,20 +176,21 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \caption{\textbf{Qualitative rollouts in simulation and on physical hands.} Top: deterministic rollouts of \ours{} across all six simulated hands on axis rotation (\textit{Allegro} roll, \textit{Shadow} pitch, \textit{LEAP} yaw) and $SO(3)$ reorientation (\textit{Revo3}, \textit{Wuji}, \textit{Sharpa}, goal shown at right). Bottom: zero-shot real-world deployment of the single distilled student on physical \textit{Revo3} and \textit{LEAP} hands for $+Z$ rotation and $SO(3)$ reorientation with a rubber duck, with the final pose at right.}\label{fig:qual}
 \vspace{-3pt}
 \end{figure}
-\para{Multi-hand mastery.} One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) masters all four commands on six hands, hitting $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw full turns, $93.2\%$ $SO(3)$ reach at $10.4$ goals per episode, and $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest at $57.5\%$ on \textit{Allegro}, which rolls rather than spreads its finger bases. In $SO(3)$ mode, $1$\,s holds stay at $39.1\%$ because goals resample on arrival. Evaluating saved checkpoints offline across training (Fig.~\ref{fig:results}a), seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing.
+\para{Multi-hand mastery.} One policy (Table~\ref{tab:main}, Fig.~\ref{fig:qual}) masters all four commands on six hands, hitting $91.4\%$ roll, $85.3\%$ pitch, and $76.9\%$ yaw full turns, $93.2\%$ $SO(3)$ reach at $10.4$ goals per episode, and $3.7\%$ drops. Yaw needs the longest gait cycle and is hardest at $57.5\%$ on \textit{Allegro}, which rolls rather than spreads its finger bases. Evaluating saved checkpoints offline across training (Fig.~\ref{fig:results}a), seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing.
 
-\para{Zero-shot generalization.} Surface point clouds and gait history alone suffice to sense object geometry and contact (Table~\ref{tab:gen}): masking out the object ID shifts full-turn rates by at most $0.4$ points. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. On untrained diagonal axes, success stays at $74$--$87\%$ within $55^\circ$ of a trained axis and drops to $41.8\%$ for the $90^\circ$-offset $X{+}Y$ axis. It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
+\para{Zero-shot generalization.} Surface point clouds and gait history alone suffice to sense object geometry and contact (Table~\ref{tab:gen}): masking out the object ID shifts full-turn rates by at most $0.4$ points. On 38 unseen YCB objects it completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns. To test untrained axes, we command a fixed diagonal palm-frame axis with $22.5^\circ$ waypoints about it on Seen-30: full-turn success stays at $73.7$--$87.3\%$ for axes $45^\circ$--$55^\circ$ from a trained one, whereas reversing the spin direction ($+X{+}Y$, opposite to $-X{-}Y$) falls to $41.8\%$, as each axis is trained in one direction. It chains the three-stage sequence in $83.4\%$ of seen and $40.7\%$ of unseen episodes.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Zero-shot generalization} (six-hand mean FT in \%, Goals: $SO(3)$ goals per $10$\,s). Oblique axes are evaluated on the Seen-30 objects.}
+\caption{\textbf{Zero-shot generalization} (six-hand mean). Oblique axes are untrained palm-frame axes evaluated on Seen-30.}
 \label{tab:gen}
 \footnotesize
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{2.9pt}
 \renewcommand{\arraystretch}{1.02}
 \begin{tabular}{l c c c c}
 \toprule
-Evaluation set & $-X$ & $-Y$ & $+Z$ & Goals \\
+& $-X$ FT & $-Y$ FT & $+Z$ FT & Goals \\
+Evaluation set & \% & \% & \% & \# \\
 \midrule
 Seen-30, object identity visible & 91.0 & 85.2 & 76.6 & 10.41 \\
 Seen-30, object identity masked & 91.4 & 85.3 & 76.9 & 10.41 \\
@@ -198,13 +200,13 @@ Unseen-38, all scans & 55.0 & 52.8 & 35.2 & 4.79 \\
 \quad 18 open-rim / slotted (cups, Duplo) & 54.4 & 52.0 & 34.9 & 4.70 \\
 \bottomrule
 \end{tabular}\\[2pt]
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{l c c c c c}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{l c c c c}
 \toprule
-Untrained palm-frame axis & $-X{-}Y$ & $X{+}Z$ & $X{+}Y{+}Z$ & $Y{+}Z$ & $X{+}Y$ \\
-Angle to nearest trained axis & $45^\circ$ & $45^\circ$ & $55^\circ$ & $45^\circ$ & $90^\circ$ \\
+Untrained oblique axis & $-X{-}Y$ & $X{+}Z$ & $X{+}Y{+}Z$ & $Y{+}Z$ \\
+Angle to nearest trained axis & $45^\circ$ & $45^\circ$ & $55^\circ$ & $45^\circ$ \\
 \midrule
-Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
+Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 \\
 \bottomrule
 \end{tabular}
 \vspace{0pt}
@@ -213,47 +215,58 @@ Full-turn success (\%) & 87.3 & 86.2 & 75.9 & 73.7 & 41.8 \\
 \begin{figure*}[t]
 \centering\includegraphics[width=0.95\textwidth]{figures/results-outlined.pdf}
 \vspace{-2pt}
-\caption{\textbf{Learning curves and specialist comparison.} (a) Offline evaluation of \ours{} checkpoints (six-hand mean FT) on Seen-30 (solid) and Unseen-38 (dashed). (b) Per-hand shift from specialist to \ours{}, moving the mean (stars) from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 gains over specialists.}\label{fig:results}
+\caption{\textbf{Learning curves and specialist comparison.} (a) Offline evaluation of \ours{} checkpoints (six-hand mean FT) on Seen-30 (solid) and Unseen-38 (dashed). (b) Per-hand shift from specialist to \ours{} in full-turn rate averaged over $-X$, $-Y$, and $+Z$ (Seen-30, Unseen-38), moving the mean (stars) from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 gains over specialists by task.}\label{fig:results}
 \vspace{-4pt}
 \end{figure*}
 
 \subsection{Comparison with Specialists}\label{sec:spec}
-\para{Single-hand specialists.} Six single-hand specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c). With a single $0.96$\,M-parameter policy, \ours{} outperforms them on Seen-30, raising 3-axis full turns from $83.2$ to $84.5\%$, winning on five of six hands, and cutting drops from $4.8$ to $3.7\%$. On Unseen-38, \ours{} wins on every metric, gaining $4.9$ points in 3-axis full turns and $7.1$ points in yaw while cutting drops from $18.2$ to $13.3\%$. Sharing one policy across six contact geometries acts as cross-embodiment regularization: the hands whose specialists overfit most alone gain the most on Unseen-38, with \textit{LEAP} rising from $37.6$ to $53.3\%$ and \textit{Wuji} from $42.4$ to $51.8\%$.
+\para{Single-hand specialists.} Six single-hand specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c). On Seen-30, the single \ours{} policy matches them on average, raising roll and pitch full turns by $3.5$ and $1.4$ points, yaw waypoints from $37.3$ to $39.8$, and cutting drops from $4.8$ to $3.7\%$, while yaw FT, Goals, and chaining stay within $1$ point. The gap opens on Unseen-38: \ours{} raises roll, pitch, and yaw full turns by $5.4$, $2.0$, and $7.1$ points, raises chaining by $2.0$, and cuts drops from $18.2$ to $13.3\%$, with comparable $SO(3)$ goal counts. Sharing one policy across six contact geometries acts as cross-embodiment regularization: hands whose specialists overfit most gain the most on unseen objects, e.g., \textit{LEAP} yaw rises from $23.1$ to $49.7\%$ and \textit{Revo3} unseen chaining from $21.5$ to $45.0\%$.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{\textbf{Single-hand specialists vs.\ \ours{}} (six-hand mean across Seen-30 and zero-shot Unseen-38 YCB scans).}
+\caption{\textbf{Single-hand specialists vs.\ \ours{}}, per hand on Seen-30 and zero-shot Unseen-38 YCB scans. Rates are in \%; WP and Goals are counts per $10$\,s episode. Bold marks the better policy for each hand.}
 \label{tab:spec}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\renewcommand{\arraystretch}{1.05}
-\begin{tabular}{l c c c c c c c}
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{l l | c c c c c c c | c c c c c c}
 \toprule
-\textbf{Seen-30} & Params & $-X$ & $-Y$ & $+Z$ WP & 3-Ax FT & $90^\circ$ & Drop$\downarrow$ \\
+& & \multicolumn{7}{c|}{Seen-30} & \multicolumn{6}{c}{Unseen-38} \\
+& & $-X$ FT & $-Y$ FT & $+Z$ FT & $+Z$ WP & Goals & Chain & Drop$\downarrow$ & $-X$ FT & $-Y$ FT & $+Z$ FT & Goals & Chain & Drop$\downarrow$ \\
+Hand & Policy & \% & \% & \% & \# & \# & \% & \% & \% & \% & \% & \# & \% & \% \\
 \midrule
-$6\times$ specialists & 5.7\,M & 87.9 & 83.9 & 37.3 & 83.2 & 93.2 & 4.8 \\
-\ours{} (ours) & \best{0.96\,M} & \best{91.4} & \best{85.3} & \best{39.8} & \best{84.5} & \best{94.7} & \best{3.7} \\
-\bottomrule
-\end{tabular}\\[2pt]
-\setlength{\tabcolsep}{2.15pt}
-\begin{tabular}{l c c c c c c c}
-\toprule
-\textbf{Unseen-38} & $-X$ & $-Y$ & $+Z$ & 3-Ax FT & $90^\circ$ & Chain & Drop$\downarrow$ \\
+\multirow{2}{*}{Revo3} & Specialist & \best{94.0} & 73.5 & 80.9 & 38.3 & \best{11.6} & 81.7 & \best{4.6} & \best{64.1} & \best{42.0} & 22.8 & \best{4.5} & 21.5 & \best{14.4} \\
+ & \ours{} & 86.8 & \best{81.1} & \best{86.1} & \best{55.1} & 11.5 & \best{87.5} & 5.0 & 39.7 & 40.1 & \best{40.9} & 4.1 & \best{45.0} & 14.6 \\
 \midrule
-$6\times$ specialists & 49.6 & 50.8 & 28.1 & 42.8 & 63.7 & 38.7 & 18.2 \\
-\ours{} (ours) & \best{55.0} & \best{52.8} & \best{35.2} & \best{47.7} & \best{69.0} & \best{40.7} & \best{13.3} \\
+\multirow{2}{*}{LEAP} & Specialist & 86.3 & \best{80.7} & 78.4 & \best{39.2} & \best{10.7} & \best{86.5} & 7.3 & 41.5 & 48.4 & 23.1 & \best{5.1} & 40.9 & 17.5 \\
+ & \ours{} & \best{88.8} & 75.4 & \best{82.5} & 36.7 & 9.1 & 83.7 & \best{6.0} & \best{57.5} & \best{52.6} & \best{49.7} & 4.5 & \best{45.8} & \best{9.1} \\
 \midrule
-Gain ($\Delta$) & $+5.4$ & $+2.0$ & $+7.1$ & $+4.9$ & $+5.3$ & $+2.0$ & $-4.9$ \\
+\multirow{2}{*}{Allegro} & Specialist & 86.6 & \best{86.9} & \best{70.8} & \best{35.9} & \best{10.6} & \best{76.8} & 5.9 & 45.9 & 44.0 & \best{16.3} & 4.2 & \best{42.9} & 28.1 \\
+ & \ours{} & \best{90.4} & 76.1 & 57.5 & 32.8 & 9.2 & 76.5 & \best{4.4} & \best{54.6} & \best{45.4} & 16.0 & 4.2 & 36.3 & \best{19.4} \\
+\midrule
+\multirow{2}{*}{Wuji} & Specialist & 84.6 & 70.7 & \best{78.2} & 42.1 & 11.0 & \best{82.1} & 5.5 & 43.9 & 39.6 & \best{43.7} & \best{5.9} & \best{46.4} & 27.2 \\
+ & \ours{} & \best{94.3} & \best{86.3} & 74.9 & \best{44.1} & \best{11.5} & 76.9 & \best{3.1} & \best{61.4} & \best{58.4} & 35.6 & 5.5 & 25.8 & \best{17.4} \\
+\midrule
+\multirow{2}{*}{Shadow} & Specialist & 82.2 & 95.8 & \best{78.4} & \best{32.9} & \best{11.9} & \best{87.5} & 2.6 & 48.5 & \best{70.3} & 30.6 & \best{6.4} & \best{53.5} & \best{9.0} \\
+ & \ours{} & \best{92.4} & \best{97.1} & 76.3 & 32.5 & 10.2 & 84.0 & \best{1.8} & \best{56.5} & 60.7 & \best{31.7} & 4.9 & 40.2 & 10.5 \\
+\midrule
+\multirow{2}{*}{Sharpa} & Specialist & 93.7 & \best{95.7} & 80.3 & 35.2 & \best{11.9} & 90.1 & 3.1 & 53.7 & \best{60.3} & 32.3 & 5.1 & 26.8 & 13.2 \\
+ & \ours{} & \best{95.5} & 95.6 & \best{84.1} & \best{37.5} & 11.0 & \best{91.6} & \best{2.2} & \best{60.5} & 59.6 & \best{37.0} & \best{5.5} & \best{51.3} & \best{8.5} \\
+\midrule
+\multirow{2}{*}{\textbf{Mean}} & Specialist & 87.9 & 83.9 & \best{77.8} & 37.3 & \best{11.3} & \best{84.1} & 4.8 & 49.6 & 50.8 & 28.1 & \best{5.2} & 38.7 & 18.2 \\
+ & \ours{} & \best{91.4} & \best{85.3} & 76.9 & \best{39.8} & 10.4 & 83.4 & \best{3.7} & \best{55.0} & \best{52.8} & \best{35.2} & 4.8 & \best{40.7} & \best{13.3} \\
+\midrule
+\multicolumn{2}{l|}{Gain ($\Delta$)} & $+3.5$ & $+1.4$ & $-0.9$ & $+2.5$ & $-0.9$ & $-0.7$ & $-1.1$ & $+5.4$ & $+2.0$ & $+7.1$ & $-0.4$ & $+2.0$ & $-4.9$ \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
-\end{table}
+\vspace{-3pt}
+\end{table*}
 
 \para{Single-command specialists.} We also train four six-hand specialists, each on one command (Table~\ref{tab:task}). Axis specialists succeed only on their own axis, with at most $1.3\%$ full turns elsewhere, $15.2\%$ chaining, and $8.2$--$30.5\%$ drops versus $3.7\%$ for \ours{}. The $SO(3)$-only specialist tumbles objects, reaching high FT but only $14.9$ roll and $0.1$ yaw WP versus $79.5$ and $39.8$. Joint training beats roll and pitch specialists on their own axes, reaches $39.8$ versus $36.2$ yaw waypoints, and gives the best chaining and retention.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-command specialists vs.\ \ours{}} (six-hand mean, FT\,/\,WP per axis).}
+\caption{\textbf{Single-command specialists vs.\ \ours{}} (six-hand mean on Seen-30; FT\,/\,WP per axis).}
 \label{tab:task}
 \scriptsize
 \setlength{\tabcolsep}{2.3pt}
@@ -261,13 +274,14 @@ Gain ($\Delta$) & $+5.4$ & $+2.0$ & $+7.1$ & $+4.9$ & $+5.3$ & $+2.0$ & $-4.9$ \
 \begin{tabular}{l c c c c c c}
 \toprule
 Trained command & $-X$ & $-Y$ & $+Z$ & Goals & Chain & Drop$\downarrow$ \\
+& \%\,/\,\# & \%\,/\,\# & \%\,/\,\# & \# & \% & \% \\
 \midrule
-$-X$ only & 87.4\,/\,75.4 & 1.2\,/\,1.2 & 0.0\,/\,0.1 & 0.12 & 0.0 & 30.5 \\
-$-Y$ only & 0.8\,/\,0.8 & 81.3\,/\,68.2 & 0.1\,/\,0.1 & 0.13 & 0.0 & 12.9 \\
-$+Z$ only & 0.7\,/\,3.1 & 1.3\,/\,2.7 & \best{82.7}\,/\,36.2 & 0.29 & 15.2 & \phantom{0}8.2 \\
-$SO(3)$ only & 88.2\,/\,14.9 & 89.4\,/\,24.7 & 94.8\,/\,0.1 & \best{12.60} & 79.3 & \phantom{0}7.7 \\
+$-X$ only & 87.4\,/\,75.4 & 1.2\,/\,1.2 & 0.0\,/\,0.1 & 0.1 & 0.0 & 30.5 \\
+$-Y$ only & 0.8\,/\,0.8 & 81.3\,/\,68.2 & 0.1\,/\,0.1 & 0.1 & 0.0 & 12.9 \\
+$+Z$ only & 0.7\,/\,3.1 & 1.3\,/\,2.7 & \best{82.7}\,/\,36.2 & 0.3 & 15.2 & \phantom{0}8.2 \\
+$SO(3)$ only & 88.2\,/\,14.9 & 89.4\,/\,24.7 & 94.8\,/\,0.1 & \best{12.6} & 79.3 & \phantom{0}7.7 \\
 \midrule
-\ours{} (ours) & \best{91.4\,/\,79.5} & \best{85.3\,/\,83.9} & 76.9\,/\,\best{39.8} & 10.41 & \best{83.4} & \best{\phantom{0}3.7} \\
+\ours{} (ours) & \best{91.4\,/\,79.5} & \best{85.3\,/\,83.9} & 76.9\,/\,\best{39.8} & 10.4 & \best{83.4} & \best{\phantom{0}3.7} \\
 \bottomrule
 \end{tabular}
 \vspace{-1pt}
@@ -278,24 +292,23 @@ $SO(3)$ only & 88.2\,/\,14.9 & 89.4\,/\,24.7 & 94.8\,/\,0.1 & \best{12.60} & 79.
 \caption{\textbf{Ablations} (six-hand mean, plus tendon-driven \textit{Shadow} $+Z$).}
 \label{tab:abl}
 \scriptsize
-\setlength{\tabcolsep}{2.1pt}
+\setlength{\tabcolsep}{2.6pt}
 \renewcommand{\arraystretch}{1.06}
-\begin{tabular}{l c c c c c c c}
+\begin{tabular}{l c c c c c c}
 \toprule
-& \multicolumn{5}{c}{Seen-30} & \multicolumn{2}{c}{Unseen-38} \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-8}
-Mechanism removed & Axis & $+Z$ & Goals & Chain & Shad.\,$+Z$ & $+Z$ & Chain \\
+& \multicolumn{4}{c}{Seen-30} & \multicolumn{2}{c}{Unseen-38} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+& $+Z$ FT & Goals & Chain & Shad.\,$+Z$ & $+Z$ FT & Chain \\
+Mechanism removed & \% & \# & \% & \% & \% & \% \\
 \midrule
-\textbf{\ours{} (full control)} & 80.5 & \best{73.7} & 6.98 & \best{75.4} & \best{59.4} & \best{30.0} & 28.9 \\
+\textbf{\ours{} (full)} & \best{73.7} & 6.98 & \best{75.4} & \best{59.4} & \best{30.0} & 28.9 \\
 \midrule
-\multicolumn{8}{l}{\textit{Cross-hand value \& action interfaces}} \\
-\quad w/o multi-value heads & 61.1 & 29.4 & 3.11 & 32.3 & \phantom{0}0.0 & \phantom{0}4.1 & \phantom{0}5.0 \\
-\quad w/o functional roles & 75.1 & 53.7 & 5.31 & 61.7 & 14.9 & 13.1 & 17.8 \\
-\quad w/o differentiable decoder & 74.9 & 62.7 & 5.51 & 58.9 & \phantom{0}6.8 & 19.3 & 14.7 \\
-\quad w/o cradle-pose reg. & 78.8 & 71.0 & 6.13 & 69.1 & 53.1 & 26.5 & 22.1 \\
-\multicolumn{8}{l}{\textit{Object-centric geometry \& gait history}} \\
-\quad w/o 4-frame gait history & \best{81.8} & 68.0 & 7.10 & 74.8 & 49.4 & 21.5 & 26.2 \\
-\quad w/o surface PointNet & 81.1 & 69.8 & \best{7.45} & 73.8 & 42.8 & 24.4 & \best{29.5} \\
+w/o multi-value heads & 29.4 & 3.11 & 32.3 & \phantom{0}0.0 & \phantom{0}4.1 & \phantom{0}5.0 \\
+w/o functional roles & 53.7 & 5.31 & 61.7 & 14.9 & 13.1 & 17.8 \\
+w/o differentiable decoder & 62.7 & 5.51 & 58.9 & \phantom{0}6.8 & 19.3 & 14.7 \\
+w/o cradle-pose reg. & 71.0 & 6.13 & 69.1 & 53.1 & 26.5 & 22.1 \\
+w/o 4-frame gait history & 68.0 & 7.10 & 74.8 & 49.4 & 21.5 & 26.2 \\
+w/o surface PointNet & 69.8 & \best{7.45} & 73.8 & 42.8 & 24.4 & \best{29.5} \\
 \bottomrule
 \end{tabular}
 \vspace{-3pt}
@@ -306,46 +319,50 @@ Each ablation trains from scratch under an identical single-GPU budget, and remo
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Student without privileged state} (six-hand mean FT in \%. Noisy pose adds latency, drift, occlusion holds, and calibration bias).}
+\caption{\textbf{Student without privileged state} (six-hand mean; FT for axes, Goals for $SO(3)$). Noisy pose adds latency, drift, occlusion holds, and calibration bias.}
 \label{tab:student}
 \scriptsize
-\setlength{\tabcolsep}{2.05pt}
+\setlength{\tabcolsep}{2.6pt}
 \renewcommand{\arraystretch}{1.03}
-\begin{tabular}{l c c c c c | c c c}
+\begin{tabular}{l c c c c | c c c}
 \toprule
-& \multicolumn{5}{c|}{Seen-30} & \multicolumn{3}{c}{Unseen-38} \\
-Policy & $-X$ & $-Y$ & $+Z$ & 3-Ax & Goals & $-X$ & $+Z$ & 3-Ax \\
+& \multicolumn{4}{c|}{Seen-30} & \multicolumn{3}{c}{Unseen-38} \\
+& $-X$ & $-Y$ & $+Z$ & Goals & $-X$ & $-Y$ & $+Z$ \\
+Policy & \% & \% & \% & \# & \% & \% & \% \\
 \midrule
-$6\times$ specialists (priv.) & 87.9 & 83.9 & 77.8 & 83.2 & \best{11.3} & 49.6 & 28.1 & 42.8 \\
-\ours{} teacher (priv.) & \best{91.4} & \best{85.3} & 76.9 & \best{84.5} & 10.4 & \best{55.0} & 35.2 & 47.7 \\
+$6\times$ specialists (priv.) & 87.9 & 83.9 & 77.8 & \best{11.3} & 49.6 & 50.8 & 28.1 \\
+\ours{} teacher (priv.) & \best{91.4} & \best{85.3} & 76.9 & 10.4 & \best{55.0} & \best{52.8} & 35.2 \\
 \midrule
-\ours{} student (clean) & 84.6 & 77.7 & \best{83.5} & 81.9 & \phantom{0}8.7 & 49.0 & \best{49.5} & \best{48.5} \\
-\ours{} student (noisy pose) & 81.3 & 72.4 & 79.7 & 77.8 & \phantom{0}7.0 & 41.2 & 45.5 & 42.8 \\
+\ours{} student (clean) & 84.6 & 77.7 & \best{83.5} & \phantom{0}8.7 & 49.0 & 47.0 & \best{49.5} \\
+\ours{} student (noisy pose) & 81.3 & 72.4 & 79.7 & \phantom{0}7.0 & 41.2 & 41.6 & 45.5 \\
 \bottomrule
 \end{tabular}
 \vspace{0pt}
 \centering
-\caption{\textbf{Physical deployment}: successes / 30 trials with a rubber duck. 3-Ax is the mean full-turn rate over $-X$, $-Y$, and $+Z$.}
+\caption{\textbf{Physical deployment}: successes out of 30 trials per command with a rubber duck.}
 \label{tab:real}
 \scriptsize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{4.2pt}
 \renewcommand{\arraystretch}{1.03}
-\begin{tabular}{l l c c c c c}
+\begin{tabular}{l l c c c c}
 \toprule
-Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & 3-Ax & Chain \\
+Hand & Policy & $-X$ FT & $-Y$ FT & $+Z$ FT & Chain \\
 \midrule
-\multirow{2}{*}{LEAP}  & specialist & 18/30 & 17/30 & 21/30 & 62.2\% & 15/30 \\
-                       & \ours{}    & \best{22/30} & \best{21/30} & \best{23/30} & \best{73.3\%} & \best{20/30} \\
+\multirow{2}{*}{LEAP}  & specialist & 18/30 & 17/30 & 21/30 & 15/30 \\
+                       & \ours{}    & \best{22/30} & \best{21/30} & \best{23/30} & \best{20/30} \\
 \midrule
-\multirow{2}{*}{Revo3} & specialist & 19/30 & 19/30 & 20/30 & 64.4\% & 16/30 \\
-                       & \ours{}    & \best{23/30} & \best{24/30} & \best{25/30} & \best{80.0\%} & \best{22/30} \\
+\multirow{2}{*}{Revo3} & specialist & 19/30 & 19/30 & 20/30 & 16/30 \\
+                       & \ours{}    & \best{23/30} & \best{24/30} & \best{25/30} & \best{22/30} \\
 \bottomrule
 \end{tabular}
 \vspace{-7pt}
 \end{table}
 
 \subsection{Distillation and Real-World Deployment}\label{sec:student}
-Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student keeps $97\%$ of teacher seen full turns at $81.9\%$ and surpasses teacher yaw at $83.5\%$ seen and $49.5\%$ unseen, since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under noisy pose, it still retains $92\%$ of teacher seen full turns at $77.8\%$ and matches the $42.8\%$ unseen rate of six privileged specialists. \para{Real robots.} Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), the student completes continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Across 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every task: 3-axis full turns rise from $62.2$ to $73.3\%$ on LEAP and $64.4$ to $80.0\%$ on Revo3, while chains rise from $15$ to $20$ and $16$ to $22$ of 30, confirming positive transfer on real hands.
+Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student reaches $84.6$, $77.7$, and $83.5\%$ roll, pitch, and yaw full turns, surpassing teacher yaw on both seen ($83.5$ vs.\ $76.9\%$) and unseen objects ($49.5$ vs.\ $35.2\%$), since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under noisy pose, it still reaches $81.3$, $72.4$, and $79.7\%$ on Seen-30 and, on Unseen-38, beats the six privileged specialists on yaw by $17.4$ points ($45.5$ vs.\ $28.1\%$). Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), the student completes continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Across 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command, raising total full turns over the three axes from $56$ to $66$ of $90$ on LEAP and from $58$ to $72$ on Revo3, and chains from $15$ to $20$ and $16$ to $22$ of $30$.
+
+\subsection{Summary of Findings}\label{sec:answers}
+\textbf{A1:} Yes. One policy completes $91.4$, $85.3$, and $76.9\%$ of roll, pitch, and yaw full turns and $10.4$ $SO(3)$ goals per episode on all six hands, with $3.7\%$ drops. \textbf{A2:} Yes. Without object identity it turns $55.0$, $52.8$, and $35.2\%$ of unseen objects, keeps $73.7$--$87.3\%$ on untrained oblique axes, and chains commands in $83.4\%$ of seen and $40.7\%$ of unseen episodes. \textbf{A3:} Yes. It matches six single-hand specialists on seen objects and beats them on unseen ones in all three axes, chaining, and drops, with the largest gains on hands whose specialists overfit. \textbf{A4:} Yes. Single-command specialists fail off-command, whereas joint training gives the most waypoints on all three axes and the best chaining and drop rate. \textbf{A5:} Per-pair value heads matter most, followed by functional roles and the differentiable cradle decoder; gait history and PointNet matter for yaw and unseen shapes. \textbf{A6:} Yes. A single RGB-driven student keeps strong full-turn rates under noisy pose and beats distilled specialists on every command on real LEAP and Revo3 hands.
 
 \section{Conclusion and Future Work}
 \para{Conclusion.} Aligning observations, actions, and values at the object lets one policy manipulate objects in-hand across six diverse hands, with positive cross-hand transfer that beats specialists on unseen objects and real hands. \para{Future work.} We plan to test diverse everyday objects on real hands, evaluate zero-shot or few-shot transfer to unseen hand morphologies, and add bi-directional spins and active wrist motion.
