@@ -218,43 +218,43 @@ Full-turn success & 87.3\% & 86.2\% & 75.9\% & 73.7\% \\
 \end{figure*}
 
 \subsection{Comparison with Specialists (Q3, Q4)}\label{sec:spec}
-\para{Single-hand specialists.} Six single-hand specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c). On Seen-30, the single \ours{} policy matches them on average, raising roll and pitch full turns by $3.5$ and $1.4$ points and cutting drops from $4.8$ to $3.7\%$, while yaw FT, Goals, and chaining stay within $1$ point. The gap opens on Unseen-38: \ours{} raises roll, pitch, and yaw full turns by $5.4$, $2.0$, and $7.1$ points, raises chaining by $2.0$, and cuts drops from $18.2$ to $13.3\%$, with comparable $SO(3)$ goal counts. Sharing one policy across six contact geometries acts as cross-embodiment regularization: hands whose specialists overfit most gain the most on unseen objects, e.g., \textit{LEAP} yaw rises from $23.1$ to $49.7\%$ and \textit{Revo3} unseen chaining from $21.5$ to $45.0\%$.
+\para{Single-hand specialists.} Six single-hand specialists share our architecture, rewards, objects, and commands, each trained to convergence on one hand (Table~\ref{tab:spec}, Fig.~\ref{fig:results}b,c). On Seen-30, the single \ours{} policy matches them on average, raising roll and pitch full turns by $3.5$ and $1.4$ points and cutting drops from $4.8$ to $3.7\%$, while yaw FT and chaining stay within $1$ point. The gap opens on Unseen-38: \ours{} raises roll, pitch, and yaw full turns by $5.4$, $2.0$, and $7.1$ points, raises chaining by $2.0$, and cuts drops from $18.2$ to $13.3\%$. Its $SO(3)$ goal counts remain comparable to the specialists' ($10.4$ vs.\ $11.3$ seen, $4.8$ vs.\ $5.2$ unseen goals per $10$\,s). Sharing one policy across six contact geometries acts as cross-embodiment regularization: hands whose specialists overfit most gain the most on unseen objects, e.g., \textit{LEAP} yaw rises from $23.1$ to $49.7\%$ and \textit{Revo3} unseen chaining from $21.5$ to $45.0\%$.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-hand specialists (Spec.) vs.\ \ours{} (Ours)}, per hand. $X$, $Y$, $Z$ are full-turn rates; Goals counts $SO(3)$ goals per $10$\,s. Bold marks the better policy.}
+\caption{\textbf{Single-hand specialists (Spec.) vs.\ \ours{} (Ours)}, per hand. $X$, $Y$, $Z$ are full-turn rates. Gain is the improvement of Ours over Spec. (positive is better; for Drop, the reduction). Bold marks the better policy.}
 \label{tab:spec}
 \scriptsize
-\setlength{\tabcolsep}{0.9pt}
+\setlength{\tabcolsep}{1.4pt}
 \renewcommand{\arraystretch}{0.98}
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{l l | c c c c c c | c c c c c c}
+\begin{tabular}{l l | c c c c c | c c c c c}
 \toprule
-& & \multicolumn{6}{c|}{Seen-30} & \multicolumn{6}{c}{Unseen-38} \\
-Hand & & $X$ & $Y$ & $Z$ & Goals & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Goals & Chain & Drop$\downarrow$ \\
+& & \multicolumn{5}{c|}{Seen-30} & \multicolumn{5}{c}{Unseen-38} \\
+Hand & & $X$ & $Y$ & $Z$ & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Chain & Drop$\downarrow$ \\
 \midrule
-\multirow{2}{*}{Revo3} & Spec. & \best{94.0\%} & 73.5\% & 80.9\% & \best{11.6} & 81.7\% & \best{4.6\%} & \best{64.1\%} & \best{42.0\%} & 22.8\% & \best{4.5} & 21.5\% & \best{14.4\%} \\
- & Ours & 86.8\% & \best{81.1\%} & \best{86.1\%} & 11.5 & \best{87.5\%} & 5.0\% & 39.7\% & 40.1\% & \best{40.9\%} & 4.1 & \best{45.0\%} & 14.6\% \\
+\multirow{2}{*}{Revo3} & Spec. & \best{94.0\%} & 73.5\% & 80.9\% & 81.7\% & \best{4.6\%} & \best{64.1\%} & \best{42.0\%} & 22.8\% & 21.5\% & \best{14.4\%} \\
+ & Ours & 86.8\% & \best{81.1\%} & \best{86.1\%} & \best{87.5\%} & 5.0\% & 39.7\% & 40.1\% & \best{40.9\%} & \best{45.0\%} & 14.6\% \\
 \midrule
-\multirow{2}{*}{LEAP} & Spec. & 86.3\% & \best{80.7\%} & 78.4\% & \best{10.7} & \best{86.5\%} & 7.3\% & 41.5\% & 48.4\% & 23.1\% & \best{5.1} & 40.9\% & 17.5\% \\
- & Ours & \best{88.8\%} & 75.4\% & \best{82.5\%} & 9.1 & 83.7\% & \best{6.0\%} & \best{57.5\%} & \best{52.6\%} & \best{49.7\%} & 4.5 & \best{45.8\%} & \best{9.1\%} \\
+\multirow{2}{*}{LEAP} & Spec. & 86.3\% & \best{80.7\%} & 78.4\% & \best{86.5\%} & 7.3\% & 41.5\% & 48.4\% & 23.1\% & 40.9\% & 17.5\% \\
+ & Ours & \best{88.8\%} & 75.4\% & \best{82.5\%} & 83.7\% & \best{6.0\%} & \best{57.5\%} & \best{52.6\%} & \best{49.7\%} & \best{45.8\%} & \best{9.1\%} \\
 \midrule
-\multirow{2}{*}{Allegro} & Spec. & 86.6\% & \best{86.9\%} & \best{70.8\%} & \best{10.6} & \best{76.8\%} & 5.9\% & 45.9\% & 44.0\% & \best{16.3\%} & 4.2 & \best{42.9\%} & 28.1\% \\
- & Ours & \best{90.4\%} & 76.1\% & 57.5\% & 9.2 & 76.5\% & \best{4.4\%} & \best{54.6\%} & \best{45.4\%} & 16.0\% & 4.2 & 36.3\% & \best{19.4\%} \\
+\multirow{2}{*}{Allegro} & Spec. & 86.6\% & \best{86.9\%} & \best{70.8\%} & \best{76.8\%} & 5.9\% & 45.9\% & 44.0\% & \best{16.3\%} & \best{42.9\%} & 28.1\% \\
+ & Ours & \best{90.4\%} & 76.1\% & 57.5\% & 76.5\% & \best{4.4\%} & \best{54.6\%} & \best{45.4\%} & 16.0\% & 36.3\% & \best{19.4\%} \\
 \midrule
-\multirow{2}{*}{Wuji} & Spec. & 84.6\% & 70.7\% & \best{78.2\%} & 11.0 & \best{82.1\%} & 5.5\% & 43.9\% & 39.6\% & \best{43.7\%} & \best{5.9} & \best{46.4\%} & 27.2\% \\
- & Ours & \best{94.3\%} & \best{86.3\%} & 74.9\% & \best{11.5} & 76.9\% & \best{3.1\%} & \best{61.4\%} & \best{58.4\%} & 35.6\% & 5.5 & 25.8\% & \best{17.4\%} \\
+\multirow{2}{*}{Wuji} & Spec. & 84.6\% & 70.7\% & \best{78.2\%} & \best{82.1\%} & 5.5\% & 43.9\% & 39.6\% & \best{43.7\%} & \best{46.4\%} & 27.2\% \\
+ & Ours & \best{94.3\%} & \best{86.3\%} & 74.9\% & 76.9\% & \best{3.1\%} & \best{61.4\%} & \best{58.4\%} & 35.6\% & 25.8\% & \best{17.4\%} \\
 \midrule
-\multirow{2}{*}{Shadow} & Spec. & 82.2\% & 95.8\% & \best{78.4\%} & \best{11.9} & \best{87.5\%} & 2.6\% & 48.5\% & \best{70.3\%} & 30.6\% & \best{6.4} & \best{53.5\%} & \best{9.0\%} \\
- & Ours & \best{92.4\%} & \best{97.1\%} & 76.3\% & 10.2 & 84.0\% & \best{1.8\%} & \best{56.5\%} & 60.7\% & \best{31.7\%} & 4.9 & 40.2\% & 10.5\% \\
+\multirow{2}{*}{Shadow} & Spec. & 82.2\% & 95.8\% & \best{78.4\%} & \best{87.5\%} & 2.6\% & 48.5\% & \best{70.3\%} & 30.6\% & \best{53.5\%} & \best{9.0\%} \\
+ & Ours & \best{92.4\%} & \best{97.1\%} & 76.3\% & 84.0\% & \best{1.8\%} & \best{56.5\%} & 60.7\% & \best{31.7\%} & 40.2\% & 10.5\% \\
 \midrule
-\multirow{2}{*}{Sharpa} & Spec. & 93.7\% & \best{95.7\%} & 80.3\% & \best{11.9} & 90.1\% & 3.1\% & 53.7\% & \best{60.3\%} & 32.3\% & 5.1 & 26.8\% & 13.2\% \\
- & Ours & \best{95.5\%} & 95.6\% & \best{84.1\%} & 11.0 & \best{91.6\%} & \best{2.2\%} & \best{60.5\%} & 59.6\% & \best{37.0\%} & \best{5.5} & \best{51.3\%} & \best{8.5\%} \\
+\multirow{2}{*}{Sharpa} & Spec. & 93.7\% & \best{95.7\%} & 80.3\% & 90.1\% & 3.1\% & 53.7\% & \best{60.3\%} & 32.3\% & 26.8\% & 13.2\% \\
+ & Ours & \best{95.5\%} & 95.6\% & \best{84.1\%} & \best{91.6\%} & \best{2.2\%} & \best{60.5\%} & 59.6\% & \best{37.0\%} & \best{51.3\%} & \best{8.5\%} \\
 \midrule
-\multirow{2}{*}{\textbf{Mean}} & Spec. & 87.9\% & 83.9\% & \best{77.8\%} & \best{11.3} & \best{84.1\%} & 4.8\% & 49.6\% & 50.8\% & 28.1\% & \best{5.2} & 38.7\% & 18.2\% \\
- & Ours & \best{91.4\%} & \best{85.3\%} & 76.9\% & 10.4 & 83.4\% & \best{3.7\%} & \best{55.0\%} & \best{52.8\%} & \best{35.2\%} & 4.8 & \best{40.7\%} & \best{13.3\%} \\
+\multirow{2}{*}{\textbf{Mean}} & Spec. & 87.9\% & 83.9\% & \best{77.8\%} & \best{84.1\%} & 4.8\% & 49.6\% & 50.8\% & 28.1\% & 38.7\% & 18.2\% \\
+ & Ours & \best{91.4\%} & \best{85.3\%} & 76.9\% & 83.4\% & \best{3.7\%} & \best{55.0\%} & \best{52.8\%} & \best{35.2\%} & \best{40.7\%} & \best{13.3\%} \\
 \midrule
-\multicolumn{2}{l|}{$\Delta$} & +3.5\% & +1.4\% & $-$0.9\% & $-$0.9 & $-$0.7\% & $-$1.1\% & +5.4\% & +2.0\% & +7.1\% & $-$0.4 & +2.0\% & $-$4.9\% \\
+\multicolumn{2}{l|}{Gain} & +3.5\% & +1.4\% & $-$0.9\% & $-$0.7\% & +1.1\% & +5.4\% & +2.0\% & +7.1\% & +2.0\% & +4.9\% \\
 \bottomrule
 \end{tabular}}
 \vspace{-3pt}
