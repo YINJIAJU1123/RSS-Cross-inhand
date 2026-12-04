@@ -165,13 +165,15 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Zero-shot generalization} (six-hand mean, object identity masked). Left: trained commands ($X,Y,Z$ full-turn rates and $SO(3)$ goals). Right: full-turn rates about untrained palm-frame plane diagonals ($XY,XZ,YZ$, $45^\circ$ from the nearest trained axis) and body diagonal ($XYZ$, $55^\circ$).}
+\caption{\textbf{Zero-shot generalization} (six-hand mean, object ID masked). Right: full-turn rates about untrained palm-frame plane diagonals ($XY,XZ,YZ$, $45^\circ$ from the nearest trained axis) and body diagonal ($XYZ$, $55^\circ$).}
 \label{tab:gen}
 \footnotesize
 \setlength{\tabcolsep}{7.0pt}
 \renewcommand{\arraystretch}{1.04}
 \begin{tabular}{l c c c c | c c c c}
 \toprule
+& & & & & \multicolumn{4}{c}{Untrained axes (FT)} \\
+\cmidrule(lr){6-9}
 Evaluation set & $X$ FT & $Y$ FT & $Z$ FT & Goals/10\,s & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
 \midrule
 Seen-30 & 91.4\% & 85.3\% & 76.9\% & 10.4 & 87.3\% & 86.2\% & 73.7\% & 75.9\% \\
@@ -340,8 +342,8 @@ Hand & Policy & $X$ FT & $Y$ FT & $Z$ FT & Chain \\
 \subsection{Distillation and Real-World Deployment}\label{sec:student}
 To answer \textbf{Q6}, we evaluate the distilled student under the noisy pose stream of Sec.~\ref{sec:distill} (Table~\ref{tab:student}): it reaches $81.3$, $72.4$, and $79.7\%$ roll, pitch, and yaw full turns on Seen-30 and beats the teacher on yaw for seen ($79.7$ vs.\ $76.9\%$) and unseen objects ($45.5$ vs.\ $35.2\%$), since its Markovian lookahead never stalls on missed waypoints. Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), it beats distilled specialists on every command (Table~\ref{tab:real}), raising total full turns from $56$ to $66$ of $90$ on LEAP and from $58$ to $72$ on Revo3.
 
-\section{Conclusion and Future Work}
-\para{Conclusion.} Aligning observations, actions, and values at the object lets one policy manipulate objects across six diverse hands, with cross-hand transfer that beats specialists on unseen objects and real hands. \para{Future work.} We plan to test everyday objects on real hands, transfer to unseen hand morphologies, and add reverse spins and wrist motion.
+\section{Conclusion}
+Aligning observations, actions, and values at the object lets one policy manipulate objects across six diverse hands, with cross-hand transfer that beats specialists on unseen objects and real hands. In future work, we plan to test everyday objects on real hands, transfer to unseen hand morphologies, and add reverse spins and wrist motion.
 
 \clearpage
 \balance
