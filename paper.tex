@@ -200,10 +200,10 @@ Unseen-38 & 55.0\% & 52.8\% & 35.2\% & \phantom{0}4.8 & 52.3\% & 47.7\% & 33.3\%
 \para{Zero-shot generalization.} To answer \textbf{Q2}, we first verify that masking object identity shifts full-turn rates by at most $0.4$ points, showing that point clouds and gait history suffice to sense geometry and contact. On Unseen-38 (Table~\ref{tab:gen}), \ours{} completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns, and it chains commands in $83.4\%$ of seen and $40.7\%$ of unseen episodes. About palm-frame diagonals never commanded in training, $45^\circ$--$55^\circ$ from the nearest trained axis (Table~\ref{tab:gen}, right), full-turn success stays at $73.7$--$87.3\%$ on Seen-30 and $33.3$--$52.3\%$ on Unseen-38, so the policy blends trained rotations rather than memorizing three fixed motions.
 
 \begin{figure*}[t]
-\centering\includegraphics[width=0.95\textwidth]{figures/results-outlined.pdf}
+\centering\includegraphics[width=0.89\textwidth]{figures/results-outlined.pdf}
 \vspace{-2pt}
 \caption{\textbf{Learning curves and specialist comparison.} (a) Offline evaluation of \ours{} checkpoints (six-hand mean FT) on Seen-30 (solid) and Unseen-38 (dashed). (b) Per-hand shift from specialist to \ours{} in full-turn rate averaged over the $X$, $Y$, and $Z$ axes (Seen-30, Unseen-38), moving the mean (stars) from $(83.2,42.8)\%$ to $(84.5,47.7)\%$. (c) Unseen-38 gains over specialists by task.}\label{fig:results}
-\vspace{-4pt}
+\vspace{1pt}
 \end{figure*}
 
 \subsection{Comparison with Specialists}\label{sec:spec}
@@ -212,6 +212,7 @@ Unseen-38 & 55.0\% & 52.8\% & 35.2\% & \phantom{0}4.8 & 52.3\% & 47.7\% & 33.3\%
 \begin{table}[t]
 \centering
 \caption{\textbf{Single-hand specialists (Spec.) vs.\ \ours{} (Ours)}, per hand. $X$, $Y$, $Z$ are full-turn rates. Gain is the improvement of Ours over Spec. (positive is better; for Drop, the reduction).}
+\vspace{2pt}
 \label{tab:spec}
 \scriptsize
 \setlength{\tabcolsep}{1.4pt}
@@ -246,7 +247,7 @@ Hand & & $X$ & $Y$ & $Z$ & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Chain & 
 \multicolumn{2}{l|}{Gain} & +3.5\% & +1.4\% & $-$0.9\% & $-$0.7\% & +1.1\% & +5.4\% & +2.0\% & +7.1\% & +2.0\% & +4.9\% \\
 \bottomrule
 \end{tabular}}
-\vspace{-3pt}
+\vspace{3pt}
 \end{table}
 
 \para{Single-command specialists.} To answer \textbf{Q4}, we compare against four six-hand specialists trained on one command each (Table~\ref{tab:task}); they succeed only on their own command, with at most $1.3\%$ off-axis full turns and up to $30.5\%$ drops. The $SO(3)$-only specialist reaches high FT by tumbling objects, with few waypoints (e.g., $0.1$ vs.\ $39.8$ on $Z$). Joint training gives the most waypoints on every axis and the best chaining and drop rate.
@@ -254,6 +255,7 @@ Hand & & $X$ & $Y$ & $Z$ & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Chain & 
 \begin{table}[t]
 \centering
 \caption{\textbf{Single-command specialists vs.\ \ours{}} (six-hand mean on Seen-30). Axis cells give FT\,/\,WP.}
+\vspace{2pt}
 \label{tab:task}
 \scriptsize
 \setlength{\tabcolsep}{1.7pt}
@@ -270,12 +272,13 @@ $SO(3)$ only & 88.2\%\,/\,14.9 & 89.4\%\,/\,24.7 & 94.8\%\,/\,0.1 & \best{12.6} 
 \ours{} (ours) & \best{91.4\%\,/\,79.5} & \best{85.3\%\,/\,83.9} & 76.9\%\,/\,\best{39.8} & 10.4 & \best{83.4\%} & \best{\phantom{0}3.7\%} \\
 \bottomrule
 \end{tabular}
-\vspace{-1pt}
+\vspace{1pt}
 \end{table}
 
 \begin{table}[t]
 \centering
 \caption{\textbf{Ablations} (six-hand mean). Worst-hand $Z$ is the lowest per-hand $Z$ full-turn rate; in every variant this is the tendon-driven \textit{Shadow}.}
+\vspace{2pt}
 \label{tab:abl}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -296,7 +299,7 @@ w/o 4-frame gait history & 68.0\% & 7.1 & 74.8\% & 49.4\% & 21.5\% & 26.2\% \\
 w/o surface PointNet & 69.8\% & \best{7.5} & 73.8\% & 42.8\% & 24.4\% & \best{29.5\%} \\
 \bottomrule
 \end{tabular}
-\vspace{-3pt}
+\vspace{3pt}
 \end{table}
 
 \subsection{Ablation Study}\label{sec:abl}
@@ -305,6 +308,7 @@ To answer \textbf{Q5}, we ablate each component from scratch under the same sing
 \begin{table}[t]
 \centering
 \caption{\textbf{\ours{} teacher vs.\ student} (six-hand mean; full-turn rate for $X$, $Y$, $Z$). The student sees no privileged state and is evaluated under noisy pose.}
+\vspace{2pt}
 \label{tab:student}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -318,9 +322,10 @@ Teacher (privileged) & \best{91.4\%} & \best{85.3\%} & 76.9\% & \best{10.4} & \b
 Student & 81.3\% & 72.4\% & \best{79.7\%} & \phantom{0}7.0 & 41.2\% & 41.6\% & \best{45.5\%} \\
 \bottomrule
 \end{tabular}
-\vspace{0pt}
+\vspace{7pt}
 \centering
 \caption{\textbf{Physical deployment}: successes out of 30 trials per command with a rubber duck.}
+\vspace{2pt}
 \label{tab:real}
 \scriptsize
 \setlength{\tabcolsep}{4.2pt}
@@ -336,7 +341,7 @@ Hand & Policy & $X$ FT & $Y$ FT & $Z$ FT & Chain \\
                        & \ours{}    & \best{23/30} & \best{24/30} & \best{25/30} & \best{22/30} \\
 \bottomrule
 \end{tabular}
-\vspace{-7pt}
+\vspace{1pt}
 \end{table}
 
 \subsection{Distillation and Real-World Deployment}\label{sec:student}
