@@ -315,7 +315,7 @@ Each ablation trains from scratch under an identical single-GPU budget (Table~\r
 
 \begin{table}[t]
 \centering
-\caption{\textbf{\ours{} teacher vs.\ student} (six-hand mean; full-turn rate for $X$, $Y$, $Z$). The student sees no privileged state. Noisy pose adds latency, drift, occlusion holds, and calibration bias.}
+\caption{\textbf{\ours{} teacher vs.\ student} (six-hand mean; full-turn rate for $X$, $Y$, $Z$). The student sees no privileged state and is evaluated under noisy pose.}
 \label{tab:student}
 \scriptsize
 \setlength{\tabcolsep}{2.6pt}
@@ -326,8 +326,7 @@ Each ablation trains from scratch under an identical single-GPU budget (Table~\r
 Policy & $X$ & $Y$ & $Z$ & Goals/10\,s & $X$ & $Y$ & $Z$ \\
 \midrule
 Teacher (privileged) & \best{91.4\%} & \best{85.3\%} & 76.9\% & \best{10.4} & \best{55.0\%} & \best{52.8\%} & 35.2\% \\
-Student (clean pose) & 84.6\% & 77.7\% & \best{83.5\%} & \phantom{0}8.7 & 49.0\% & 47.0\% & \best{49.5\%} \\
-Student (noisy pose) & 81.3\% & 72.4\% & 79.7\% & \phantom{0}7.0 & 41.2\% & 41.6\% & 45.5\% \\
+Student & 81.3\% & 72.4\% & \best{79.7\%} & \phantom{0}7.0 & 41.2\% & 41.6\% & \best{45.5\%} \\
 \bottomrule
 \end{tabular}
 \vspace{0pt}
@@ -352,7 +351,7 @@ Hand & Policy & $X$ FT & $Y$ FT & $Z$ FT & Chain \\
 \end{table}
 
 \subsection{Distillation and Real-World Deployment (Q6)}\label{sec:student}
-Without privileged state and with clean pose (Table~\ref{tab:student}), one six-hand student reaches $84.6$, $77.7$, and $83.5\%$ roll, pitch, and yaw full turns, surpassing teacher yaw on both seen ($83.5$ vs.\ $76.9\%$) and unseen objects ($49.5$ vs.\ $35.2\%$), since Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Under noisy pose, it still reaches $81.3$, $72.4$, and $79.7\%$ on Seen-30 and still exceeds the privileged teacher on unseen yaw ($45.5$ vs.\ $35.2\%$). Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), the student completes continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Across 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command, raising total full turns over the three axes from $56$ to $66$ of $90$ on LEAP and from $58$ to $72$ on Revo3, and chains from $15$ to $20$ and $16$ to $22$ of $30$.
+We evaluate the student without privileged state and under the noisy pose stream of Sec.~\ref{sec:distill}, which adds latency, drift, occlusion holds, and calibration bias (Table~\ref{tab:student}). One six-hand student still reaches $81.3$, $72.4$, and $79.7\%$ roll, pitch, and yaw full turns on Seen-30 and surpasses the privileged teacher on yaw for both seen ($79.7$ vs.\ $76.9\%$) and unseen objects ($45.5$ vs.\ $35.2\%$), since its Markovian $+22.5^\circ$ lookahead never stalls on missed waypoints. Deployed zero-shot on physical LEAP and Revo3 hands with RGB tracking (Fig.~\ref{fig:qual}, bottom), the student completes continuous axis rotation and $SO(3)$ reorientation with a rubber duck. Across 30 trials per command (Table~\ref{tab:real}), it beats distilled specialists on every command, raising total full turns over the three axes from $56$ to $66$ of $90$ on LEAP and from $58$ to $72$ on Revo3, and chains from $15$ to $20$ and $16$ to $22$ of $30$.
 
 \section{Conclusion and Future Work}
 \para{Conclusion.} Aligning observations, actions, and values at the object lets one policy manipulate objects in-hand across six diverse hands, with positive cross-hand transfer that beats specialists on unseen objects and real hands. \para{Future work.} We plan to test diverse everyday objects on real hands, evaluate zero-shot or few-shot transfer to unseen hand morphologies, and add reverse-direction spins about each axis and active wrist motion.
