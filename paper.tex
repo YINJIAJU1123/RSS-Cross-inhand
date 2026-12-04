@@ -89,6 +89,33 @@ Every quantity lives in the current hand's palm frame so a command induces ident
 \end{align}
 Together with $\phi_{\mathrm{obj}}$, the observation pairs a state vector with a four-frame finite-difference history $H_t=[h_{t:t-3}\,\|\,\Delta h_{t:t-2}]$. The state includes padded joint and actuator signals, fingertip poses and contacts, 6D pose, command $g_t$, an object one-hot zeroed at test time, and a physical descriptor; each history frame $h_t$ stores cradle-relative joints, actions, and pose to separate approaching from releasing fingers without recurrence. A masked running normalizer updates only active slots, so absent fingers stay zero.
 
+\begin{table*}[t]
+\centering
+\caption{\textbf{Multi-hand mastery.} \ours{} evaluated across 50 random starts per hand, object, and command with object identity masked. WP and Goals/10\,s are counts per $10$\,s episode; Chain averages the $X$ and $Y$ variants.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{l c c | c c c c c c c c c c c | c c c c}
+\toprule
+& & & \multicolumn{2}{c}{$X$ roll} & \multicolumn{2}{c}{$Y$ pitch} & \multicolumn{3}{c}{$Z$ yaw} & \multicolumn{2}{c}{$SO(3)$ reorient.} & & & \multicolumn{4}{c}{Unseen-38 YCB scans (FT)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}\cmidrule(lr){15-18}
+Hand & Digits/Act. & Palm & $90^\circ$ & FT & $90^\circ$ & FT & $90^\circ$ & FT & WP & Succ. & Goals/10\,s & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Chain \\
+\midrule
+Revo3   & 5 / 21 & 106\,mm & 91.9\% & 86.8\% & 94.9\% & 81.1\% & 95.3\% & 86.1\% & 55.1 & 92.3\% & 11.5 & 87.5\% & 5.0\% & 39.7\% & 40.1\% & 40.9\% & 45.0\% \\
+LEAP    & 4 / 16 & 126\,mm & 92.3\% & 88.8\% & 87.5\% & 75.4\% & 92.7\% & 82.5\% & 36.7 & 90.4\% & \phantom{0}9.1 & 83.7\% & 6.0\% & 57.5\% & 52.6\% & 49.7\% & 45.8\% \\
+Allegro & 4 / 16 & 114\,mm & 97.0\% & 90.4\% & 94.7\% & 76.1\% & 92.5\% & 57.5\% & 32.8 & 91.1\% & \phantom{0}9.2 & 76.5\% & 4.4\% & 54.6\% & 45.4\% & 16.0\% & 36.3\% \\
+Wuji    & 5 / 20 & \phantom{0}83\,mm & 97.5\% & 94.3\% & 93.2\% & 86.3\% & 95.3\% & 74.9\% & 44.1 & 94.4\% & 11.5 & 76.9\% & 3.1\% & 61.4\% & 58.4\% & 35.6\% & 25.8\% \\
+Shadow  & 5 / 18$^\dagger$ & \phantom{0}84\,mm & 95.2\% & 92.4\% & 98.5\% & 97.1\% & 94.1\% & 76.3\% & 32.5 & 96.4\% & 10.2 & 84.0\% & 1.8\% & 56.5\% & 60.7\% & 31.7\% & 40.2\% \\
+Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3\% & 95.5\% & 96.9\% & 95.6\% & 97.3\% & 84.1\% & 37.5 & 94.7\% & 11.0 & 91.6\% & 2.2\% & 60.5\% & 59.6\% & 37.0\% & 51.3\% \\
+\midrule
+\textbf{Mean} & & & 95.4\% & 91.4\% & 94.3\% & 85.3\% & 94.6\% & 76.9\% & 39.8 & 93.2\% & 10.4 & 83.4\% & 3.7\% & 55.0\% & 52.8\% & 35.2\% & 40.7\% \\
+\bottomrule
+\end{tabular}\\[1pt]
+{\scriptsize $^\dagger$\textit{Shadow} drives 22 joints with 18 actuators through four coupled PIP--DIP tendons.}
+\vspace{2pt}
+\end{table*}
+
 \subsection{Shared Policy and Action Decoder}\label{sec:act}
 The actor attends over five 128-D finger tokens $\{z_i\}_{i=1}^5$ from Thumb to Little and one global token $z_0$ fusing $\phi_{\mathrm{obj}}$, $g_t$, and $H_t$ (Fig.~\ref{fig:pipeline}). Each finger token encodes its five joint slots, actuator spans, fingertip kinematics, local push $\hat{\omega}_t\times(p_i^{\mathrm{tip}}-p_t^{\mathrm{obj}})$, and morphology flags. A 64-D embodiment vector $e_h$ encoding identity, palm width, active ratios, tendon flag, stiffness, effort limit, and tilt modulates each active finger $i\in\mathcal{F}_h$ via zero-initialized FiLM with scale $\gamma$ and shift $\beta$, $\tilde{z}_i=(\mathbf{1}+\gamma(e_h))\odot z_i+\beta(e_h)$, before two masked self-attention blocks mix $Z^{(0)}=[z_0,\tilde{z}_1,\dots,\tilde{z}_5]^\top$:
 \begin{equation}
@@ -133,35 +160,31 @@ For RGB deployment with ViserDex pose tracking~\citep{viserdex}, we distill the 
 \end{equation}
 In axis modes the student takes no goal pose and queries the teacher with a Markovian lookahead $\tilde{R}_t^\star=\rot(a,\Delta\theta)R_t$. Mesh points follow a noisy pose stream with $33$--$100$\,ms latency, drift, $3$--$7$-step occlusions, and $\pm7$\,mm/$\pm3^\circ$ bias.
 
-\begin{table*}[t]
-\centering
-\caption{\textbf{Multi-hand mastery.} \ours{} evaluated across 50 random starts per hand, object, and command with object identity masked. WP and Goals/10\,s are counts per $10$\,s episode; Chain averages the $X$ and $Y$ variants.}
-\label{tab:main}
-\footnotesize
-\setlength{\tabcolsep}{2.6pt}
-\renewcommand{\arraystretch}{1.03}
-\begin{tabular}{l c c | c c c c c c c c c c c | c c c c}
-\toprule
-& & & \multicolumn{2}{c}{$X$ roll} & \multicolumn{2}{c}{$Y$ pitch} & \multicolumn{3}{c}{$Z$ yaw} & \multicolumn{2}{c}{$SO(3)$ reorient.} & & & \multicolumn{4}{c}{Unseen-38 YCB scans (FT)} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}\cmidrule(lr){15-18}
-Hand & Digits/Act. & Palm & $90^\circ$ & FT & $90^\circ$ & FT & $90^\circ$ & FT & WP & Succ. & Goals/10\,s & Chain & Drop$\downarrow$ & $X$ & $Y$ & $Z$ & Chain \\
-\midrule
-Revo3   & 5 / 21 & 106\,mm & 91.9\% & 86.8\% & 94.9\% & 81.1\% & 95.3\% & 86.1\% & 55.1 & 92.3\% & 11.5 & 87.5\% & 5.0\% & 39.7\% & 40.1\% & 40.9\% & 45.0\% \\
-LEAP    & 4 / 16 & 126\,mm & 92.3\% & 88.8\% & 87.5\% & 75.4\% & 92.7\% & 82.5\% & 36.7 & 90.4\% & \phantom{0}9.1 & 83.7\% & 6.0\% & 57.5\% & 52.6\% & 49.7\% & 45.8\% \\
-Allegro & 4 / 16 & 114\,mm & 97.0\% & 90.4\% & 94.7\% & 76.1\% & 92.5\% & 57.5\% & 32.8 & 91.1\% & \phantom{0}9.2 & 76.5\% & 4.4\% & 54.6\% & 45.4\% & 16.0\% & 36.3\% \\
-Wuji    & 5 / 20 & \phantom{0}83\,mm & 97.5\% & 94.3\% & 93.2\% & 86.3\% & 95.3\% & 74.9\% & 44.1 & 94.4\% & 11.5 & 76.9\% & 3.1\% & 61.4\% & 58.4\% & 35.6\% & 25.8\% \\
-Shadow  & 5 / 18$^\dagger$ & \phantom{0}84\,mm & 95.2\% & 92.4\% & 98.5\% & 97.1\% & 94.1\% & 76.3\% & 32.5 & 96.4\% & 10.2 & 84.0\% & 1.8\% & 56.5\% & 60.7\% & 31.7\% & 40.2\% \\
-Sharpa  & 5 / 22 & \phantom{0}89\,mm & 98.3\% & 95.5\% & 96.9\% & 95.6\% & 97.3\% & 84.1\% & 37.5 & 94.7\% & 11.0 & 91.6\% & 2.2\% & 60.5\% & 59.6\% & 37.0\% & 51.3\% \\
-\midrule
-\textbf{Mean} & & & 95.4\% & 91.4\% & 94.3\% & 85.3\% & 94.6\% & 76.9\% & 39.8 & 93.2\% & 10.4 & 83.4\% & 3.7\% & 55.0\% & 52.8\% & 35.2\% & 40.7\% \\
-\bottomrule
-\end{tabular}\\[1pt]
-{\scriptsize $^\dagger$\textit{Shadow} drives 22 joints with 18 actuators through four coupled PIP--DIP tendons.}
-\vspace{2pt}
-\end{table*}
-
 \section{Experiments}
 Our experiments answer six questions. \textbf{Q1:} Can one policy master six hands and four commands? \textbf{Q2:} Does it generalize to unseen objects, axes, and command sequences? \textbf{Q3:} Does cross-hand training let hands learn from one another and outperform single-hand specialists? \textbf{Q4:} Does pooling commands help versus single-command specialists? \textbf{Q5:} Which design components matter most? \textbf{Q6:} Can it deploy on real hands?
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Zero-shot generalization} (six-hand mean, object identity masked). Left: trained commands ($X,Y,Z$ full-turn rates and $SO(3)$ goals). Right: full-turn rates about fixed palm-frame diagonals never commanded in training, with the angle to the nearest trained axis.}
+\label{tab:gen}
+\footnotesize
+\setlength{\tabcolsep}{6.0pt}
+\renewcommand{\arraystretch}{1.03}
+\begin{tabular}{l c c c c | c c c c}
+\toprule
+& \multicolumn{4}{c|}{Trained commands} & \multicolumn{3}{c}{Plane diagonal ($45^\circ$)} & Body ($55^\circ$) \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}\cmidrule(lr){9-9}
+Evaluation set & $X$ FT & $Y$ FT & $Z$ FT & Goals/10\,s & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
+\midrule
+Seen-30 & 91.4\% & 85.3\% & 76.9\% & 10.4 & 87.3\% & 86.2\% & 73.7\% & 75.9\% \\
+\midrule
+Unseen-38, all scans & 55.0\% & 52.8\% & 35.2\% & \phantom{0}4.8 & 52.3\% & 47.7\% & 33.3\% & 36.7\% \\
+\quad 20 regular (boxes, cans, balls) & 55.6\% & 53.5\% & 35.4\% & \phantom{0}4.9 & 52.8\% & 48.4\% & 34.1\% & 37.0\% \\
+\quad 18 open-rim / slotted (cups, Duplo) & 54.4\% & 52.0\% & 34.9\% & \phantom{0}4.7 & 51.7\% & 47.0\% & 32.3\% & 36.2\% \\
+\bottomrule
+\end{tabular}
+\vspace{-2pt}
+\end{table*}
 
 \subsection{Experimental Setup}\label{sec:setup}
 \para{Hands, objects, and simulation.} We evaluate right-hand models of \textit{Revo3}, \textit{LEAP}, \textit{Allegro}, \textit{Wuji}, \textit{Shadow}, and \textit{Sharpa} (Table~\ref{tab:main}), each with a $22^\circ$--$24^\circ$ wrist tilt. We train on 30 rounded, faceted, and asymmetric objects from public datasets~\citep{ycb,omni,linemod,wmcraft}, called \emph{Seen-30}, and test zero-shot transfer on 38 unseen YCB objects, \emph{Unseen-38}. All policies train in Isaac Lab~\citep{orbit} with Newton at $120$\,Hz physics, $30$\,Hz control, and $10$\,s episodes on a single H100 GPU.
@@ -177,39 +200,7 @@ Our experiments answer six questions. \textbf{Q1:} Can one policy master six han
 \end{figure}
 \para{Multi-hand mastery.} One policy masters all four commands on six hands (Table~\ref{tab:main}, Fig.~\ref{fig:qual}), with $91.4$, $85.3$, and $76.9\%$ roll, pitch, and yaw full turns, $10.4$ $SO(3)$ goals per episode, and $3.7\%$ drops. Yaw is hardest, especially on \textit{Allegro} ($57.5\%$), which rolls rather than spreads its finger bases. Across training (Fig.~\ref{fig:results}a), seen rates saturate near $1$\,B transitions while unseen roll and pitch keep climbing.
 
-\para{Zero-shot generalization.} Masking object identity shifts full-turn rates by at most $0.4$ points (Table~\ref{tab:gen}), so point clouds and gait history suffice to sense geometry and contact. On Unseen-38 the policy completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns, and it chains commands in $83.4\%$ of seen and $40.7\%$ of unseen episodes. About palm-frame diagonals never commanded in training, $45^\circ$--$55^\circ$ from the nearest trained axis (Table~\ref{tab:gen}, bottom), full-turn success stays at $73.7$--$87.3\%$, so the policy blends trained rotations rather than memorizing three fixed motions.
-
-\begin{table}[t]
-\centering
-\caption{\textbf{Zero-shot generalization} (six-hand mean, object identity masked). Bottom: rotation about palm-frame diagonals never commanded in training, on Seen-30. Each is one fixed axis: a plane diagonal such as $XY$ lies between two coordinate axes, and the body diagonal $XYZ$ between all three.}
-\label{tab:gen}
-\footnotesize
-\setlength{\tabcolsep}{2.9pt}
-\renewcommand{\arraystretch}{1.02}
-\begin{tabular}{l c c c c}
-\toprule
-Evaluation set & $X$ FT & $Y$ FT & $Z$ FT & Goals/10\,s \\
-\midrule
-Seen-30 & 91.4\% & 85.3\% & 76.9\% & 10.4 \\
-\midrule
-Unseen-38, all scans & 55.0\% & 52.8\% & 35.2\% & 4.8 \\
-\quad 20 regular (boxes, cans, balls) & 55.6\% & 53.5\% & 35.4\% & 4.9 \\
-\quad 18 open-rim / slotted (cups, Duplo) & 54.4\% & 52.0\% & 34.9\% & 4.7 \\
-\bottomrule
-\end{tabular}\\[2pt]
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabular}{l c c c c}
-\toprule
-& \multicolumn{3}{c}{Plane diagonal} & Body diag. \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-5}
-Untrained rotation axis & $XY$ & $XZ$ & $YZ$ & $XYZ$ \\
-Angle to nearest trained axis & $45^\circ$ & $45^\circ$ & $45^\circ$ & $55^\circ$ \\
-\midrule
-Full-turn success & 87.3\% & 86.2\% & 73.7\% & 75.9\% \\
-\bottomrule
-\end{tabular}
-\vspace{0pt}
-\end{table}
+\para{Zero-shot generalization.} Masking object identity shifts full-turn rates by at most $0.4$ points (Table~\ref{tab:gen}), so point clouds and gait history suffice to sense geometry and contact. On Unseen-38 the policy completes $55.0$, $52.8$, and $35.2\%$ of roll, pitch, and yaw turns, and it chains commands in $83.4\%$ of seen and $40.7\%$ of unseen episodes. About palm-frame diagonals never commanded in training, $45^\circ$--$55^\circ$ from the nearest trained axis (Table~\ref{tab:gen}, right), full-turn success stays at $73.7$--$87.3\%$ on Seen-30 and $33.3$--$52.3\%$ on Unseen-38, so the policy blends trained rotations rather than memorizing three fixed motions.
 
 \begin{figure*}[t]
 \centering\includegraphics[width=0.95\textwidth]{figures/results-outlined.pdf}
