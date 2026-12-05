@@ -305,7 +305,7 @@ w/o surface PointNet & 69.8\% & \best{7.5} & 73.8\% & 42.8\% & 24.4\% & \best{29
 \end{table}
 
 \subsection{Ablation Study}\label{sec:abl}
-To answer \textbf{Q5}, we ablate each component from scratch under the same single-GPU budget (Table~\ref{tab:abl}). We report yaw and $SO(3)$, where the designs differ most, and worst-hand yaw, which checks that a mechanism serves every hand. The multi-value heads matter most: a shared critic cuts yaw from $73.7$ to $29.4\%$ and drives worst-hand yaw to zero. Removing functional roles or the differentiable decoder costs $20.0$ or $11.0$ points of yaw, and cradle regularization helps long chains. Gait history and surface PointNet~\citep{pointnet} matter where contact timing and geometry must be sensed online, mainly on unseen objects and the worst hand.
+To answer \textbf{Q5}, we ablate each component from scratch under the same shorter single-GPU budget (Table~\ref{tab:abl}). We report yaw and $SO(3)$, where the designs differ most, and worst-hand yaw, which checks that a mechanism serves every hand. The multi-value heads matter most: a shared critic cuts yaw from $73.7$ to $29.4\%$ and drives worst-hand yaw to zero. Removing functional roles or the differentiable decoder costs $20.0$ or $11.0$ points of yaw, and cradle regularization helps long chains. Gait history and surface PointNet~\citep{pointnet} matter where contact timing and geometry must be sensed online, mainly on unseen objects and the worst hand.
 
 \begin{table}[t]
 \centering
